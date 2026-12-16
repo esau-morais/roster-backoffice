@@ -7,6 +7,11 @@ import { POST as logoutRoute } from "@/app/api/auth/logout/route";
 import { POST as registerRoute } from "@/app/api/auth/register/route";
 import { GET as sessionRoute } from "@/app/api/auth/session/route";
 import {
+  DELETE as deleteUserRoute,
+  PUT as updateUserRoute,
+} from "@/app/api/users/[id]/route";
+import { GET as listUsersRoute, POST as createUserRoute } from "@/app/api/users/route";
+import {
   createSessionToken,
   SESSION_COOKIE_NAME,
   SESSION_MAX_AGE_SECONDS,
@@ -342,5 +347,140 @@ describe("GET /api/health", () => {
     });
     expect(payload.timestamp).toEqual(expect.any(String));
     expect(payload.uptimeSeconds).toEqual(expect.any(Number));
+  });
+});
+
+describe("/api/users routes", () => {
+  const newUser = { firstName: "Ada", lastName: "Lovelace", email: "ada@example.com" };
+
+  async function sessionCookie() {
+    const token = await createSessionToken({
+      email: "eve.holt@reqres.in",
+      firstName: "Eve",
+      lastName: "Holt",
+      reqresToken: "reqres-token-4",
+    });
+    return { cookie: `${SESSION_COOKIE_NAME}=${token}` };
+  }
+
+  function userRequest(path: string, method: string, body?: unknown, headers = {}) {
+    return new NextRequest(`http://localhost:3000${path}`, {
+      method,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: { "content-type": "application/json", ...headers },
+    });
+  }
+
+  const params = (id: string) => ({ params: Promise.resolve({ id }) });
+
+  it("rejects every directory call without a valid session and never reaches ReqRes", async () => {
+    const forged = { cookie: `${SESSION_COOKIE_NAME}=not-a-real-token` };
+    const responses = await Promise.all([
+      listUsersRoute(userRequest("/api/users", "GET", undefined, forged)),
+      createUserRoute(userRequest("/api/users", "POST", newUser)),
+      updateUserRoute(userRequest("/api/users/2", "PUT", newUser), params("2")),
+      deleteUserRoute(userRequest("/api/users/2", "DELETE"), params("2")),
+    ]);
+
+    expect(responses.map((response) => response.status)).toEqual([401, 401, 401, 401]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("creates a user with the session token as a bearer and keeps the token out of the reply", async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse({ id: "321", createdAt: "2026-01-01T00:00:00.000Z" }, 201),
+    );
+
+    const response = await createUserRoute(
+      userRequest("/api/users", "POST", newUser, await sessionCookie()),
+    );
+
+    expect(response.status).toBe(201);
+    const body = await response.text();
+    expect(JSON.parse(body)).toEqual({
+      user: {
+        id: "321",
+        ...newUser,
+        avatar: null,
+        createdAt: "2026-01-01T00:00:00.000Z",
+      },
+    });
+    expect(body).not.toContain("reqres-token-4");
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("https://reqres.test/api/users");
+    expect(new Headers(init.headers).get("authorization")).toBe(
+      "Bearer reqres-token-4",
+    );
+    expect(JSON.parse(String(init.body))).toEqual({
+      first_name: "Ada",
+      last_name: "Lovelace",
+      email: "ada@example.com",
+    });
+  });
+
+  it("returns field errors for an invalid user before calling ReqRes", async () => {
+    const response = await createUserRoute(
+      userRequest(
+        "/api/users",
+        "POST",
+        { firstName: " ", lastName: "Lovelace", email: "not-an-email" },
+        await sessionCookie(),
+      ),
+    );
+
+    expect(response.status).toBe(422);
+    const error = await readError(response);
+    expect(Object.keys(error.fieldErrors ?? {}).sort()).toEqual(["email", "firstName"]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("updates and deletes a user through ReqRes with the session token", async () => {
+    const cookie = await sessionCookie();
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ updatedAt: "2026-01-01T00:00:00.000Z" }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+
+    const updated = await updateUserRoute(
+      userRequest("/api/users/2", "PUT", newUser, cookie),
+      params("2"),
+    );
+    const deleted = await deleteUserRoute(
+      userRequest("/api/users/2", "DELETE", undefined, cookie),
+      params("2"),
+    );
+
+    expect(updated.status).toBe(200);
+    await expect(updated.json()).resolves.toEqual({
+      user: { id: "2", ...newUser, avatar: null },
+    });
+    expect(deleted.status).toBe(200);
+    await expect(deleted.json()).resolves.toEqual({ id: "2" });
+    const calls = fetchMock.mock.calls as [string, RequestInit][];
+    expect(calls.map(([url, init]) => [init.method, url])).toEqual([
+      ["PUT", "https://reqres.test/api/users/2"],
+      ["DELETE", "https://reqres.test/api/users/2"],
+    ]);
+    for (const [, init] of calls) {
+      expect(new Headers(init.headers).get("authorization")).toBe(
+        "Bearer reqres-token-4",
+      );
+    }
+  });
+
+  it("refuses ids that could change the upstream path", async () => {
+    const cookie = await sessionCookie();
+    const responses = await Promise.all([
+      updateUserRoute(
+        userRequest("/api/users/x", "PUT", newUser, cookie),
+        params("../login"),
+      ),
+      deleteUserRoute(
+        userRequest("/api/users/x", "DELETE", undefined, cookie),
+        params("2?x=1"),
+      ),
+    ]);
+
+    expect(responses.map((response) => response.status)).toEqual([400, 400]);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
