@@ -6,6 +6,11 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: typescript
+        versions: [">=7"]
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       minor-and-patch:
         update-types:
@@ -23,3 +28,6 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    ignore:
+      - dependency-name: node
+        versions: ["25.x", "27.x", "29.x"]
