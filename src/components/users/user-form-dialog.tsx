@@ -64,7 +64,7 @@ export function UserFormDialog({
         <Dialog.Backdrop className={modalBackdropClass} />
         <Dialog.Popup className={modalPopupClass}>
           <div className="flex items-start justify-between gap-4">
-            <div>
+            <div className="min-w-0">
               <Dialog.Title className={modalTitleClass}>
                 {editing ? "Edit user" : "Add a user"}
               </Dialog.Title>
