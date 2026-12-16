@@ -227,3 +227,37 @@ test("has no detectable accessibility violations with a dialog open", async ({
   await expect(page.getByRole("dialog", { name: "Add a user" })).toBeVisible();
   expect(await axe()).toEqual([]);
 });
+
+test.describe("dashboard shell", () => {
+  test.skip(({ isMobile }) => isMobile, "desktop only");
+
+  test("the panel scrolls under a fixed header and the logo is not a link", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 520 });
+    await page.goto("/dashboard?page=2");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Hello Eve" }),
+    ).toBeVisible();
+
+    await expect(page.getByRole("link", { name: "Roster dashboard" })).toHaveCount(0);
+    await expect(page).toHaveURL(/\?page=2$/);
+
+    const main = page.locator("main");
+    const header = page.locator("header").first();
+    await main.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+
+    expect(await main.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+    const headerBox = await header.boundingBox();
+    const mainBox = await main.boundingBox();
+    expect(headerBox).not.toBeNull();
+    expect(mainBox).not.toBeNull();
+    expect(
+      Math.abs(mainBox!.y - (headerBox!.y + headerBox!.height)),
+    ).toBeLessThanOrEqual(1);
+  });
+});
