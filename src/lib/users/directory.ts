@@ -8,6 +8,10 @@ export interface DirectoryEntry extends DirectoryUser {
   change?: LocalChange;
 }
 
+export function displayName(user: DirectoryUser): string {
+  return `${user.firstName} ${user.lastName}`.trim() || user.email;
+}
+
 export interface PageSlice<T> {
   items: T[];
   page: number;

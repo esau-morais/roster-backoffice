@@ -3,7 +3,11 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import type { DirectoryEntry, LocalChange } from "@/lib/users/directory";
+import {
+  displayName,
+  type DirectoryEntry,
+  type LocalChange,
+} from "@/lib/users/directory";
 
 interface UserTableProps {
   users: DirectoryEntry[];
@@ -56,7 +60,7 @@ export function UserTable({
       </thead>
       <tbody>
         {users.map((user) => {
-          const name = `${user.firstName} ${user.lastName}`.trim() || user.email;
+          const name = displayName(user);
           const isSelf = user.email.toLowerCase() === self;
           const badge = user.change ? CHANGE_BADGES[user.change] : null;
           return (

@@ -11,7 +11,7 @@ import {
   modalTitleClass,
 } from "@/components/ui/modal-styles";
 import { apiErrorMessage } from "@/lib/api/client";
-import type { DirectoryEntry } from "@/lib/users/directory";
+import { displayName, type DirectoryEntry } from "@/lib/users/directory";
 
 interface DeleteUserDialogProps {
   open: boolean;
@@ -48,15 +48,13 @@ export function DeleteUserDialog({
     }
   };
 
-  const name = user ? `${user.firstName} ${user.lastName}`.trim() || user.email : "";
-
   return (
     <AlertDialog.Root open={open} onOpenChange={handleOpenChange}>
       <AlertDialog.Portal>
         <AlertDialog.Backdrop className={modalBackdropClass} />
         <AlertDialog.Popup className={modalPopupClass}>
           <AlertDialog.Title className={modalTitleClass}>
-            Remove {name}?
+            Remove {user ? displayName(user) : ""}?
           </AlertDialog.Title>
           <AlertDialog.Description className={modalDescriptionClass}>
             <span className="text-foreground font-medium break-all">{user?.email}</span>{" "}
