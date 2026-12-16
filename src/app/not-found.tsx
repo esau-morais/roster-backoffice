@@ -24,14 +24,12 @@ export default function NotFound() {
         keep going.
       </p>
       <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-        <Button asChild size="lg">
-          <Link href="/dashboard">
-            Back to dashboard
-            <ArrowRight aria-hidden="true" className="size-4" />
-          </Link>
+        <Button render={<Link href="/dashboard" />} size="lg">
+          Back to dashboard
+          <ArrowRight aria-hidden="true" className="size-4" />
         </Button>
-        <Button asChild variant="secondary" size="lg">
-          <Link href="/sign-in">Sign in</Link>
+        <Button render={<Link href="/sign-in" />} variant="secondary" size="lg">
+          Sign in
         </Button>
       </div>
     </main>
