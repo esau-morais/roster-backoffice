@@ -7,7 +7,6 @@ export interface DemoCredentialsProps {
   onClick: () => void;
 }
 
-/** One-click fill for the public ReqRes demo account. */
 export function DemoCredentials({ onClick }: DemoCredentialsProps) {
   return (
     <div className="border-border bg-surface flex flex-col gap-3 rounded-xl border px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between">

@@ -5,10 +5,6 @@ export interface LogoProps {
   showWordmark?: boolean;
 }
 
-/**
- * Roster mark: an ink tile holding a three-row "roster" glyph with one cobalt
- * dot. Colours flip with the theme tokens so it reads on light and dark.
- */
 export function Logo({ className, showWordmark = true }: LogoProps) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>

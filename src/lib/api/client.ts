@@ -1,4 +1,3 @@
-/** Error raised by the browser-side API helper for non-2xx or network failures. */
 export class ApiClientError extends Error {
   readonly status: number;
   readonly code: string;
@@ -33,10 +32,6 @@ function asFieldErrors(value: unknown): Record<string, string[]> | undefined {
   return Object.keys(result).length > 0 ? result : undefined;
 }
 
-/**
- * Calls Roster's own JSON API with the session cookie. Throws ApiClientError
- * with a user-safe message so forms can show it directly.
- */
 export async function apiRequest<T>(
   url: string,
   options: ApiRequestOptions = {},

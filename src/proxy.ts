@@ -1,13 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-/**
- * Adds a per-request nonce based Content Security Policy and baseline security
- * headers. Next.js reads the `x-nonce` / CSP request headers and stamps the
- * nonce onto the framework's inline scripts.
- *
- * `upgrade-insecure-requests` is only emitted for HTTPS requests so the app
- * keeps working when it is served over plain HTTP inside a local container.
- */
 export function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const isDev = process.env.NODE_ENV === "development";

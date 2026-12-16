@@ -4,8 +4,9 @@ Roster is a public coding-challenge demo: a back-office user console built on Ne
 
 ## Current state
 
-- Built: sign-up, sign-in, a protected `/dashboard` placeholder ("Hello {firstName}"), sign-out, light/dark/system theme, signed session cookie, ReqRes service layer, CSP headers, unit and E2E suites, Docker image, CI.
-- Not built: the user-directory CRUD dashboard. It is the next milestone. `src/lib/reqres/service.ts` already has `listAllUsers`, `createUser`, `updateUser` and `deleteUser`, but no route or UI calls them yet. Do not describe CRUD as shipped.
+- Built: sign-up, sign-in, sign-out, the protected `/dashboard` user directory ("Hello {firstName}" heading, six users per page, search, add, edit, remove, discard), light/dark/system theme, signed session cookie, ReqRes service layer, CSP headers, unit and E2E suites, Docker image, CI.
+- Writes are simulated. ReqRes never persists them, so the browser keeps them in the React Query cache and a reload drops them. That is the challenge's stated behavior, not a bug.
+- Ideas not built yet are listed under "Future improvements" in the README.
 
 ## Hard rules
 
@@ -40,11 +41,13 @@ Roster is a public coding-challenge demo: a back-office user console built on Ne
 ## Where things live
 
 - `src/app/(auth)/` holds the sign-up and sign-in pages. `src/app/dashboard/page.tsx` is the protected page. `/` and `/welcome` redirect to `/dashboard` or `/sign-up` based on the session.
-- `src/app/api/auth/{register,login,logout,session}/route.ts` is the backend for front end. The browser only talks to these routes. `src/app/api/health/route.ts` is the liveness probe for Docker, Playwright and CI.
+- `src/app/api/auth/{register,login,logout,session}/route.ts` and `src/app/api/users/route.ts` plus `src/app/api/users/[id]/route.ts` are the backend for front end. User routes use `sessionFromRequest` (`src/lib/api/route-session.ts`) and `readUserPayload` (`src/lib/api/user-payload.ts`). The browser only talks to these routes. `src/app/api/health/route.ts` is the liveness probe for Docker, Playwright and CI.
 - `src/lib/auth/session.ts` signs and verifies the session JWT with `jose`. `src/lib/auth/guards.ts` has `getSession`, `requireSession` and `redirectIfAuthenticated` for server components.
 - `src/lib/reqres/` is the ReqRes layer: `config.ts` reads env, `client.ts` does fetch with a timeout, `service.ts` holds business calls and fallback logic, `errors.ts` and `seed.ts` support them.
 - `src/lib/api/http.ts` has the route helpers (`readJsonBody`, `jsonError`, 16 KiB body cap). `src/lib/api/client.ts` is the browser fetch helper that throws `ApiClientError`.
-- `src/lib/validation/auth.ts` holds the Zod schemas shared by forms and routes.
+- `src/lib/validation/` holds the Zod schemas shared by forms and routes: `fields.ts` (name, email), `auth.ts`, `user.ts` (user input, path-safe id).
+- `src/lib/users/directory.ts` holds the pure directory logic (paging, search, local create/update/remove, duplicate email). `src/lib/users/api.ts` has the browser calls and the `["users"]` query key.
+- `src/components/users/` is the directory UI. `src/app/dashboard/page.tsx` streams it inside `<Suspense>` and seeds the cache with `initialUsers` from the server.
 - `src/lib/theme.ts` and `src/components/providers/theme-provider.tsx` handle the theme. The key is `roster-theme` in localStorage, and an inline init script sets the `dark` class before paint.
 - `src/proxy.ts` sets a per-request nonce CSP and the security headers. Next.js 16 calls this file `proxy`, not `middleware`.
 - `src/components/ui/` holds primitives, `src/components/auth/` the forms, `src/components/providers/` the theme and toaster.
@@ -65,6 +68,9 @@ Roster is a public coding-challenge demo: a back-office user console built on Ne
 - Tailwind CSS 4. Tokens are CSS variables in `src/app/globals.css`. Dark mode is class-based through `@custom-variant dark`.
 - Next.js 16 has breaking changes. When unsure about an API, read `node_modules/next/dist/docs/` before writing code.
 - Forms use react-hook-form with Zod. Toasts use sonner.
+- The React Query client in `query-provider.tsx` uses `staleTime: Infinity` and no focus or reconnect refetch. A refetch would wipe the simulated changes, so keep it that way.
+- Page and search state live in the URL through `window.history.pushState`/`replaceState`, not `router.push`, so paging never triggers a server round trip.
+- Route handlers type params with the global `RouteContext<"/api/users/[id]">`. `bun run typecheck` runs `next typegen` first so the type exists before a build.
 
 ## Testing gotchas
 
@@ -73,6 +79,7 @@ Roster is a public coding-challenge demo: a back-office user console built on Ne
 - Next.js renders a route announcer with `role="alert"`. Scope alert queries to the form, as in `getByRole("form", { name: "Sign in" }).getByRole("alert")`.
 - To send a malformed JSON body from Playwright, pass `data: Buffer.from("{not-json", "utf8")`. With a JSON content type, Playwright JSON-encodes an unparsable string, so the server gets valid JSON.
 - Axe tests call `page.emulateMedia({ reducedMotion: "reduce" })` first. Without it, axe samples colors mid-animation and reports false contrast failures.
+- Directory E2E tests sign in through `page.request.post("/api/auth/login")` and assert upstream calls through the mock log. Use unique emails per test because workers share the mock.
 - Playwright runs two projects, `chromium-desktop` and `chromium-mobile` (Pixel 7). A UI change must pass both.
 
 ## Definition of done

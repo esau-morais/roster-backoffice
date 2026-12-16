@@ -1,9 +1,5 @@
 import type { DirectoryUser } from "./types";
 
-/**
- * The twelve public ReqRes demo users. Used as the offline fallback for
- * directory reads when ReqRes is unreachable and REQRES_FALLBACK is enabled.
- */
 export const REQRES_SEED_USERS: DirectoryUser[] = [
   [1, "george.bluth@reqres.in", "George", "Bluth"],
   [2, "janet.weaver@reqres.in", "Janet", "Weaver"],

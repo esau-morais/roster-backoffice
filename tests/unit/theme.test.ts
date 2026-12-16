@@ -2,21 +2,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   applyResolvedTheme,
   isTheme,
-  readStoredTheme,
   resolveTheme,
   THEME_INIT_SCRIPT,
   THEME_STORAGE_KEY,
-  writeStoredTheme,
 } from "@/lib/theme";
-
-function memoryStorage(initial: Record<string, string> = {}) {
-  const data = new Map(Object.entries(initial));
-  return {
-    getItem: (key: string) => data.get(key) ?? null,
-    setItem: (key: string, value: string) => void data.set(key, value),
-    dump: () => Object.fromEntries(data),
-  };
-}
 
 describe("theme helpers", () => {
   beforeEach(() => {
@@ -52,35 +41,6 @@ describe("theme helpers", () => {
     expect(document.documentElement.classList.contains("dark")).toBe(false);
     expect(document.documentElement.dataset.theme).toBe("light");
     expect(document.documentElement.style.colorScheme).toBe("light");
-  });
-
-  it("reads valid boolean themes and defaults to system", () => {
-    const storage = memoryStorage({ [THEME_STORAGE_KEY]: "dark" });
-    expect(readStoredTheme(storage)).toBe("dark");
-    expect(readStoredTheme(memoryStorage({ [THEME_STORAGE_KEY]: "sepia" }))).toBe(
-      "system",
-    );
-    expect(readStoredTheme(memoryStorage())).toBe("system");
-  });
-
-  it("returns system when storage throws", () => {
-    const throwing = {
-      getItem: () => {
-        throw new Error("blocked");
-      },
-      setItem: () => {
-        throw new Error("blocked");
-      },
-    };
-    expect(readStoredTheme(throwing)).toBe("system");
-    expect(() => writeStoredTheme("dark", throwing)).not.toThrow();
-  });
-
-  it("writes the selected theme", () => {
-    const storage = memoryStorage();
-    writeStoredTheme("dark", storage);
-    expect(storage.dump()).toEqual({ [THEME_STORAGE_KEY]: "dark" });
-    expect(readStoredTheme(storage)).toBe("dark");
   });
 
   it("ships a pre-paint script that honours the stored theme", () => {

@@ -1,23 +1,8 @@
 import { z } from "zod";
+import { emailField, nameField } from "./fields";
 
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 128;
-export const NAME_MAX_LENGTH = 60;
-
-const emailField = z
-  .string()
-  .trim()
-  .min(1, "Email is required.")
-  .max(254, "Email is too long.")
-  .pipe(z.email({ error: "Enter a valid email address." }));
-
-function nameField(label: string) {
-  return z
-    .string()
-    .trim()
-    .min(1, `${label} is required.`)
-    .max(NAME_MAX_LENGTH, `${label} must be ${NAME_MAX_LENGTH} characters or fewer.`);
-}
 
 const passwordField = z.string().superRefine((value, ctx) => {
   if (value.length === 0) {
@@ -39,10 +24,6 @@ const passwordField = z.string().superRefine((value, ctx) => {
   }
 });
 
-/**
- * Sign-up payload. `confirmPassword` is validated here as well as in the form
- * so a mismatched pair can never reach the ReqRes /register call.
- */
 export const registerSchema = z
   .object({
     firstName: nameField("First name"),
@@ -79,10 +60,6 @@ export interface PasswordStrength {
   label: "Too short" | "Fair" | "Good" | "Strong";
 }
 
-/**
- * Lightweight strength hint for the sign-up meter (not a security guarantee).
- * Minimum valid passwords score at least "Fair"; length and variety lift it.
- */
 export function passwordStrength(password: string): PasswordStrength {
   if (password.length < PASSWORD_MIN_LENGTH) {
     return { score: 0, label: "Too short" };

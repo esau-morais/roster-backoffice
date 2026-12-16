@@ -36,7 +36,6 @@ const PREVIEW_ROWS = [
   { initials: "EH", name: "Eve Holt", email: "eve.holt@reqres.in", role: "Guest" },
 ];
 
-/** Illustrative directory card for the editorial side of the auth screens. */
 function DirectoryPreview() {
   return (
     <div className="relative w-full max-w-[440px]">
@@ -118,7 +117,6 @@ function DirectoryPreview() {
   );
 }
 
-/** Right-hand editorial panel shown on large screens beside the auth forms. */
 export function BrandPanel() {
   return (
     <aside className="border-border bg-surface relative hidden overflow-hidden border-l lg:flex lg:flex-col">

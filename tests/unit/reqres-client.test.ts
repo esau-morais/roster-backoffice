@@ -20,7 +20,7 @@ describe("getReqResConfig", () => {
     expect(getReqResConfig({})).toEqual({
       baseUrl: DEFAULT_REQRES_BASE_URL,
       apiKey: null,
-      fallback: true,
+      simulateFailures: true,
       timeoutMs: DEFAULT_REQRES_TIMEOUT_MS,
     });
   });
@@ -38,10 +38,10 @@ describe("getReqResConfig", () => {
 
   it("parses fallback flags and ignores invalid timeouts", () => {
     for (const off of ["false", "FALSE", "0", "no", "off"]) {
-      expect(getReqResConfig({ REQRES_FALLBACK: off }).fallback).toBe(false);
+      expect(getReqResConfig({ REQRES_FALLBACK: off }).simulateFailures).toBe(false);
     }
     for (const on of ["true", "1", "yes", "anything"]) {
-      expect(getReqResConfig({ REQRES_FALLBACK: on }).fallback).toBe(true);
+      expect(getReqResConfig({ REQRES_FALLBACK: on }).simulateFailures).toBe(true);
     }
     expect(getReqResConfig({ REQRES_TIMEOUT_MS: "-5" }).timeoutMs).toBe(
       DEFAULT_REQRES_TIMEOUT_MS,

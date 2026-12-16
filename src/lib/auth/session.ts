@@ -5,7 +5,7 @@ import type { PublicUser } from "./types";
 export type { PublicUser };
 
 export const SESSION_COOKIE_NAME = "roster_session";
-export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
+export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
 
 const SESSION_ISSUER = "roster-backoffice";
 const SESSION_AUDIENCE = "roster-session";
@@ -18,13 +18,6 @@ const encoder = new TextEncoder();
 let ephemeralSecret: Uint8Array | null = null;
 let warnedAboutEphemeralSecret = false;
 
-/**
- * Resolves the HS256 signing key.
- * - `SESSION_SECRET` of at least 32 characters is always used.
- * - In production, a missing/short secret produces a per-process random key
- *   (sessions stop working after a restart) plus a warning.
- * - In development/test a fixed local secret keeps hot reloads signed in.
- */
 export function getSessionSecret(
   env: Partial<Record<string, string | undefined>> = process.env,
 ): Uint8Array {
@@ -51,7 +44,6 @@ export interface CreateSessionOptions {
   maxAgeSeconds?: number;
 }
 
-/** Signs a compact JWT carrying the public identity and the server-only ReqRes token. */
 export async function createSessionToken(
   identity: SessionIdentity,
   options: CreateSessionOptions = {},
@@ -73,7 +65,6 @@ export async function createSessionToken(
     .sign(getSessionSecret());
 }
 
-/** Verifies signature, issuer, audience and expiry. Returns null for anything invalid. */
 export async function verifySessionToken(
   token: string | null | undefined,
 ): Promise<SessionIdentity | null> {
@@ -101,7 +92,6 @@ export async function verifySessionToken(
   }
 }
 
-/** Cookies are only marked Secure when the original request came over HTTPS. */
 export function shouldUseSecureCookies(
   request: Pick<Request, "url" | "headers">,
 ): boolean {
@@ -141,7 +131,6 @@ export function clearSessionCookieOptions(
   return sessionCookieOptions(request, 0);
 }
 
-/** Strips the ReqRes token before identity data leaves the server. */
 export function toPublicUser(identity: SessionIdentity): PublicUser {
   return {
     email: identity.email,

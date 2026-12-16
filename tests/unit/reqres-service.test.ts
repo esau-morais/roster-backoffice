@@ -514,7 +514,6 @@ describe("updateUser", () => {
       ...input,
     });
 
-    // Locally created users do not exist in ReqRes, so a 404 is also simulated.
     fetchMock.mockResolvedValueOnce(jsonResponse({ error: "not found" }, 404));
     await expect(updateUser("token", "sim-123", input)).resolves.toMatchObject({
       id: "sim-123",

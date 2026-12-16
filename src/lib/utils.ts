@@ -5,7 +5,6 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-/** Turns "Ada Lovelace" into "AL"; falls back to the email when names are empty. */
 export function initials(firstName: string, lastName: string, email = ""): string {
   const first = firstName.trim();
   const last = lastName.trim();
@@ -14,7 +13,6 @@ export function initials(firstName: string, lastName: string, email = ""): strin
   return email.trim().slice(0, 2).toUpperCase() || "?";
 }
 
-/** "ada.lovelace@example.com" -> { firstName: "Ada", lastName: "Lovelace" } */
 export function namesFromEmail(email: string): { firstName: string; lastName: string } {
   const local = email.split("@")[0] ?? "";
   const parts = local
@@ -37,7 +35,6 @@ export function pluralize(count: number, singular: string, plural?: string): str
   return count === 1 ? singular : (plural ?? `${singular}s`);
 }
 
-/** Deterministic avatar tint index from a user id, 0..5. */
 export function avatarTintFor(seed: string | number): number {
   const value = String(seed);
   let hash = 0;

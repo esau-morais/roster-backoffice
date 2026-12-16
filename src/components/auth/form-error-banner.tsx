@@ -1,6 +1,5 @@
 import { AlertCircle } from "lucide-react";
 
-/** Form-level error banner used for server and network failures. */
 export function FormErrorBanner({ message }: { message: string }) {
   return (
     <div

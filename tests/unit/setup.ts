@@ -6,7 +6,6 @@ afterEach(() => {
   cleanup();
 });
 
-// jsdom does not implement matchMedia; the theme provider relies on it.
 if (typeof window !== "undefined") {
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
     matches: false,

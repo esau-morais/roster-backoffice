@@ -1,8 +1,3 @@
-/**
- * Identity resolved from ReqRes after a successful register or login call.
- * `reqresToken` stays server-side inside the encrypted-by-signature session
- * cookie and is sent as `Authorization: Bearer <token>` on later API calls.
- */
 export interface SessionIdentity {
   email: string;
   firstName: string;
@@ -10,7 +5,6 @@ export interface SessionIdentity {
   reqresToken: string;
 }
 
-/** Directory user in the shape the Roster UI consumes. */
 export interface DirectoryUser {
   id: string;
   email: string;
@@ -20,7 +14,6 @@ export interface DirectoryUser {
   createdAt?: string;
 }
 
-/** Raw user resource returned by GET /api/users. */
 export interface ReqResUser {
   id: number | string;
   email: string;

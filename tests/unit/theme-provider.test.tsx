@@ -3,10 +3,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ThemeProvider, useTheme } from "@/components/providers/theme-provider";
 import { THEME_STORAGE_KEY } from "@/lib/theme";
 
-/**
- * Controllable matchMedia stub. Plain functions are used so Vitest's
- * restoreMocks setting does not strip the implementation between tests.
- */
 function setupMatchMedia(initialDark = false) {
   let dark = initialDark;
   const listeners = new Set<() => void>();
@@ -169,8 +165,6 @@ describe("ThemeProvider", () => {
     expect(document.documentElement.dataset.theme).toBe("light");
   });
 
-  // Kept last: the storageUnavailable flag intentionally sticks once storage
-  // throws, so later tests in this file would otherwise see the fallback store.
   it("falls back to an in-memory theme when storage writes are blocked", () => {
     setupMatchMedia(false);
     localStorage.removeItem(THEME_STORAGE_KEY);
