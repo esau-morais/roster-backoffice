@@ -107,6 +107,37 @@ describe("SignUpForm", () => {
     expect(screen.getByText("Passwords match")).toBeInTheDocument();
   });
 
+  it("moves focus to Create account and announces the next step after the demo fill", () => {
+    render(<SignUpForm />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Use demo credentials" }));
+
+    expect(screen.getByRole("button", { name: "Create account" })).toHaveFocus();
+    expect(
+      screen.getByRole("button", { name: "Demo details added" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Press Create account to continue.")).toHaveAttribute(
+      "aria-live",
+      "polite",
+    );
+  });
+
+  it("returns the demo button to normal when a filled field is edited and refills on the next click", () => {
+    render(<SignUpForm />);
+    fireEvent.click(screen.getByRole("button", { name: "Use demo credentials" }));
+
+    change("Work email", "someone@example.com");
+
+    expect(
+      screen.getByRole("button", { name: "Use demo credentials" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Press Create account to continue.")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Use demo credentials" }));
+
+    expect(screen.getByLabelText("Work email")).toHaveValue("eve.holt@reqres.in");
+  });
+
   it("shows live password strength and match hints as the user types", async () => {
     render(<SignUpForm />);
 

@@ -3,10 +3,16 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useRef, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
-import { DemoCredentials } from "@/components/auth/demo-credentials";
+import {
+  DEMO_EMAIL,
+  DEMO_PASSWORD,
+  DemoCredentials,
+  focusSubmit,
+  pulseSubmit,
+} from "@/components/auth/demo-credentials";
 import { FieldError } from "@/components/auth/field-error";
 import { FormErrorBanner } from "@/components/auth/form-error-banner";
 import { PasswordInput } from "@/components/auth/password-input";
@@ -30,6 +36,7 @@ export function SignInForm() {
   const {
     register,
     handleSubmit,
+    control,
     reset,
     setError,
     formState: { errors, isSubmitting },
@@ -39,6 +46,10 @@ export function SignInForm() {
     reValidateMode: "onChange",
     defaultValues: { email: "", password: "" },
   });
+
+  const submitRef = useRef<HTMLButtonElement>(null);
+  const [email, password] = useWatch({ control, name: ["email", "password"] });
+  const demoFilled = email === DEMO_EMAIL && password === DEMO_PASSWORD;
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null);
@@ -61,8 +72,12 @@ export function SignInForm() {
   });
 
   const fillDemoCredentials = () => {
-    setFormError(null);
-    reset({ email: "eve.holt@reqres.in", password: "cityslicka" });
+    if (!demoFilled) {
+      setFormError(null);
+      reset({ email: DEMO_EMAIL, password: DEMO_PASSWORD });
+    }
+    focusSubmit(submitRef.current);
+    if (demoFilled) pulseSubmit(submitRef.current);
   };
 
   return (
@@ -79,7 +94,11 @@ export function SignInForm() {
       </p>
 
       <div className="mt-7 [@media(max-height:860px)]:mt-4">
-        <DemoCredentials onClick={fillDemoCredentials} />
+        <DemoCredentials
+          filled={demoFilled}
+          nextStep="Press Sign in to continue."
+          onClick={fillDemoCredentials}
+        />
       </div>
 
       <form
@@ -119,6 +138,7 @@ export function SignInForm() {
         </div>
 
         <Button
+          ref={submitRef}
           type="submit"
           size="lg"
           className="mt-1 w-full [@media(max-height:860px)]:mt-0"

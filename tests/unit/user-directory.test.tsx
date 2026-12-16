@@ -327,13 +327,20 @@ describe("UserDirectory", () => {
     expect(screen.queryByText(/unsaved change/)).not.toBeInTheDocument();
   });
 
-  it("disables removing the signed-in user whatever the email casing", () => {
+  it("explains why the signed-in user cannot be removed and never opens the dialog", async () => {
+    const user = userEvent.setup();
     renderDirectory();
 
-    expect(
-      screen.getByRole("button", { name: "You can't remove your own account" }),
-    ).toBeDisabled();
+    const self = screen.getByRole("button", {
+      name: "You can't remove your own account",
+    });
+    expect(self).toHaveAttribute("aria-disabled", "true");
     expect(screen.getByRole("button", { name: "Remove First1 Last1" })).toBeEnabled();
+
+    await user.click(self);
+
+    expect(await screen.findByText("You can't remove your own account")).toBeVisible();
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
   it("shows the load error without initial users and recovers on Try again", async () => {
