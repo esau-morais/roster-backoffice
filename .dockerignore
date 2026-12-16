@@ -15,3 +15,6 @@ bench
 docs/screenshots
 *.md
 AGENTS.md
+.open-next
+.wrangler
+.dev.vars*

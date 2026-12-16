@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "taste/**",
     "bench/**",
+    ".open-next/**",
+    ".wrangler/**",
   ]),
 ]);
 

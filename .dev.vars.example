@@ -1,0 +1,2 @@
+SESSION_SECRET=replace-with-openssl-rand-base64-32
+REQRES_API_KEY=

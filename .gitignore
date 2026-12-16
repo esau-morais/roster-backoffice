@@ -51,3 +51,8 @@ next-env.d.ts
 # local tooling
 .venv
 /tmp
+
+# cloudflare workers
+.dev.vars
+.open-next/
+.wrangler/
