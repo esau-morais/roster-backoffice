@@ -70,15 +70,15 @@ export function SignInForm() {
       <p className="eyebrow">Welcome back</p>
       <h1
         id="sign-in-heading"
-        className="text-foreground mt-3 text-[30px] leading-[1.15] font-semibold tracking-[-0.03em] sm:text-[34px]"
+        className="text-foreground mt-3 text-[30px] leading-[1.15] font-semibold tracking-[-0.03em] sm:text-[34px] [@media(max-height:860px)]:mt-2 [@media(max-height:860px)]:text-[26px]"
       >
         Sign in to Roster
       </h1>
-      <p className="text-ink-soft mt-2.5 text-[15px] leading-6">
+      <p className="text-ink-soft mt-2.5 text-[15px] leading-6 [@media(max-height:860px)]:mt-1.5 [@media(max-height:860px)]:text-sm [@media(max-height:860px)]:leading-5">
         Pick up where you left off and head straight to your directory.
       </p>
 
-      <div className="mt-7">
+      <div className="mt-7 [@media(max-height:860px)]:mt-4">
         <DemoCredentials onClick={fillDemoCredentials} />
       </div>
 
@@ -86,7 +86,7 @@ export function SignInForm() {
         onSubmit={onSubmit}
         noValidate
         aria-label="Sign in"
-        className="mt-6 grid gap-4"
+        className="mt-6 grid gap-4 [@media(max-height:860px)]:mt-4 [@media(max-height:860px)]:gap-3"
       >
         {formError ? <FormErrorBanner message={formError} /> : null}
 
@@ -118,12 +118,17 @@ export function SignInForm() {
           <FieldError id={IDS.passwordError} message={errors.password?.message} />
         </div>
 
-        <Button type="submit" size="lg" className="mt-1 w-full" loading={isSubmitting}>
+        <Button
+          type="submit"
+          size="lg"
+          className="mt-1 w-full [@media(max-height:860px)]:mt-0"
+          loading={isSubmitting}
+        >
           {isSubmitting ? "Signing in…" : "Sign in"}
         </Button>
       </form>
 
-      <p className="text-ink-soft mt-6 text-center text-sm leading-5">
+      <p className="text-ink-soft mt-6 text-center text-sm leading-5 [@media(max-height:860px)]:mt-4">
         New to Roster?{" "}
         <Link
           href="/sign-up"

@@ -119,7 +119,7 @@ function DirectoryPreview() {
 
 export function BrandPanel() {
   return (
-    <aside className="border-border bg-surface relative hidden overflow-hidden border-l lg:flex lg:flex-col">
+    <aside className="border-border bg-surface relative hidden overflow-hidden border-l lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
       <div
         aria-hidden="true"
         className="bg-dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_25%_15%,black,transparent_72%)] opacity-70"
@@ -129,23 +129,23 @@ export function BrandPanel() {
         className="bg-accent/[0.06] pointer-events-none absolute top-1/4 -right-28 size-[420px] rounded-full blur-3xl"
       />
 
-      <div className="relative flex flex-1 items-center px-12 py-12 xl:px-20">
+      <div className="relative flex min-h-0 flex-1 items-center px-12 py-12 xl:px-20 [@media(max-height:860px)]:py-6">
         <div className="mx-auto w-full max-w-[520px]">
           <p className="eyebrow">Back-office · People directory</p>
-          <h2 className="text-foreground mt-5 max-w-[430px] font-serif text-[40px] leading-[1.07] font-medium tracking-[-0.02em] text-balance xl:text-[48px]">
-            The people directory, <em className="text-accent italic">without</em> the
+          <h2 className="text-foreground mt-5 max-w-[430px] text-[40px] leading-[1.07] font-semibold tracking-[-0.03em] text-balance xl:text-[48px] [@media(max-height:860px)]:mt-3 [@media(max-height:860px)]:text-[34px]">
+            The people directory, <span className="text-primary">without</span> the
             busywork.
           </h2>
-          <p className="text-ink-soft mt-5 max-w-[430px] text-[15px] leading-6">
+          <p className="text-ink-soft mt-5 max-w-[430px] text-[15px] leading-6 [@media(max-height:860px)]:mt-3">
             Roster keeps everyday admin calm: a tidy page of people, quick edits, and a
             theme that follows you. Built on Next.js and the ReqRes API.
           </p>
 
-          <div className="mt-9">
+          <div className="mt-9 [@media(max-height:860px)]:mt-6">
             <DirectoryPreview />
           </div>
 
-          <ul className="mt-12 grid gap-2.5">
+          <ul className="mt-12 grid gap-2.5 [@media(max-height:860px)]:hidden">
             {FEATURES.map((feature) => (
               <li
                 key={feature}
@@ -161,7 +161,7 @@ export function BrandPanel() {
         </div>
       </div>
 
-      <div className="border-border relative border-t px-12 py-5 xl:px-20">
+      <div className="border-border relative border-t px-12 py-4 xl:px-20">
         <p className="text-ink-muted mx-auto max-w-[520px] text-[12px] leading-4 font-medium">
           No setup · Works with the public ReqRes demo
         </p>

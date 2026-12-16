@@ -111,15 +111,15 @@ export function SignUpForm() {
       <p className="eyebrow">Get started</p>
       <h1
         id="sign-up-heading"
-        className="text-foreground mt-3 text-[30px] leading-[1.15] font-semibold tracking-[-0.03em] sm:text-[34px]"
+        className="text-foreground mt-3 text-[30px] leading-[1.15] font-semibold tracking-[-0.03em] sm:text-[34px] [@media(max-height:860px)]:mt-2 [@media(max-height:860px)]:text-[26px]"
       >
         Create your account
       </h1>
-      <p className="text-ink-soft mt-2.5 text-[15px] leading-6">
+      <p className="text-ink-soft mt-2.5 text-[15px] leading-6 [@media(max-height:860px)]:mt-1.5 [@media(max-height:860px)]:text-sm [@media(max-height:860px)]:leading-5">
         Set up your Roster workspace in under a minute. No credit card, no setup calls.
       </p>
 
-      <div className="mt-7">
+      <div className="mt-7 [@media(max-height:860px)]:mt-4">
         <DemoCredentials onClick={fillDemoCredentials} />
       </div>
 
@@ -127,11 +127,11 @@ export function SignUpForm() {
         onSubmit={onSubmit}
         noValidate
         aria-label="Create your account"
-        className="mt-6 grid gap-4"
+        className="mt-6 grid gap-4 [@media(max-height:860px)]:mt-4 [@media(max-height:860px)]:gap-3"
       >
         {formError ? <FormErrorBanner message={formError} /> : null}
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 [@media(max-height:860px)]:gap-3">
           <div className="grid gap-1.5">
             <Label htmlFor={IDS.firstName}>First name</Label>
             <Input
@@ -184,8 +184,11 @@ export function SignUpForm() {
             {...register("password")}
           />
           <FieldError id={IDS.passwordError} message={errors.password?.message} />
-          <div className="grid gap-1.5 pt-0.5">
-            <div className="flex items-center gap-1.5" aria-hidden="true">
+          <div className="flex items-start gap-3 pt-0.5">
+            <div
+              className="flex w-14 shrink-0 items-center gap-1 pt-1.5"
+              aria-hidden="true"
+            >
               {[1, 2, 3].map((step) => (
                 <span
                   key={step}
@@ -196,7 +199,10 @@ export function SignUpForm() {
                 />
               ))}
             </div>
-            <p className="text-ink-muted text-[12px] leading-4" aria-live="polite">
+            <p
+              className="text-ink-muted min-w-0 flex-1 text-[12px] leading-4"
+              aria-live="polite"
+            >
               {password.length === 0 ? (
                 "Use 8+ characters. Mixing case, numbers and symbols makes it stronger."
               ) : (
@@ -242,12 +248,17 @@ export function SignUpForm() {
           ) : null}
         </div>
 
-        <Button type="submit" size="lg" className="mt-1 w-full" loading={isSubmitting}>
+        <Button
+          type="submit"
+          size="lg"
+          className="mt-1 w-full [@media(max-height:860px)]:mt-0"
+          loading={isSubmitting}
+        >
           {isSubmitting ? "Creating account…" : "Create account"}
         </Button>
       </form>
 
-      <p className="text-ink-soft mt-6 text-center text-sm leading-5">
+      <p className="text-ink-soft mt-6 text-center text-sm leading-5 [@media(max-height:860px)]:mt-4">
         Already have an account?{" "}
         <Link
           href="/sign-in"
