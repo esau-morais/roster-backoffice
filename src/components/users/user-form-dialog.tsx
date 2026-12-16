@@ -16,7 +16,7 @@ import {
   modalPopupClass,
   modalTitleClass,
 } from "@/components/ui/modal-styles";
-import { ApiClientError } from "@/lib/api/client";
+import { apiErrorMessage, serverFieldErrors } from "@/lib/api/client";
 import type { DirectoryUser } from "@/lib/reqres/types";
 import { emailTaken, type DirectoryEntry } from "@/lib/users/directory";
 import {
@@ -29,13 +29,6 @@ const SUBMIT_LABELS = {
   create: { idle: "Add user", pending: "Adding…" },
   edit: { idle: "Save changes", pending: "Saving…" },
 } as const;
-
-const FIELDS = ["firstName", "lastName", "email"] as const;
-type FieldName = (typeof FIELDS)[number];
-
-function isFieldName(value: string): value is FieldName {
-  return (FIELDS as readonly string[]).includes(value);
-}
 
 export type UserFormTarget =
   { mode: "create" } | { mode: "edit"; user: DirectoryEntry };
@@ -135,29 +128,25 @@ function UserForm({ target, users, onSubmit, onCancel }: UserFormProps) {
     try {
       await onSubmit(values);
     } catch (error) {
-      if (!(error instanceof ApiClientError)) {
-        setFormError("Something went wrong. Please try again.");
-        return;
-      }
-      setFormError(error.message);
-      for (const [field, messages] of Object.entries(error.fieldErrors ?? {})) {
-        if (isFieldName(field) && messages[0]) {
-          setError(field, { type: "server", message: messages[0] });
-        }
+      setFormError(apiErrorMessage(error));
+      for (const [field, message] of serverFieldErrors(
+        error,
+        userInputSchema.keyof().options,
+      )) {
+        setError(field, { type: "server", message });
       }
     }
   });
 
   const idPrefix = editing ? "edit-user" : "create-user";
-  const field = (name: FieldName) => ({
-    id: `${idPrefix}-${name}`,
-    errorId: `${idPrefix}-${name}-error`,
-    invalid: errors[name] ? true : undefined,
-    describedBy: errors[name] ? `${idPrefix}-${name}-error` : undefined,
-  });
-  const firstName = field("firstName");
-  const lastName = field("lastName");
-  const email = field("email");
+  const ids = {
+    firstName: `${idPrefix}-firstName`,
+    lastName: `${idPrefix}-lastName`,
+    email: `${idPrefix}-email`,
+    firstNameError: `${idPrefix}-firstName-error`,
+    lastNameError: `${idPrefix}-lastName-error`,
+    emailError: `${idPrefix}-email-error`,
+  };
 
   return (
     <form
@@ -170,43 +159,43 @@ function UserForm({ target, users, onSubmit, onCancel }: UserFormProps) {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid content-start gap-1.5">
-          <Label htmlFor={firstName.id}>First name</Label>
+          <Label htmlFor={ids.firstName}>First name</Label>
           <Input
-            id={firstName.id}
+            id={ids.firstName}
             autoComplete="off"
-            aria-invalid={firstName.invalid}
-            aria-describedby={firstName.describedBy}
+            aria-invalid={errors.firstName ? true : undefined}
+            aria-describedby={errors.firstName ? ids.firstNameError : undefined}
             {...register("firstName")}
           />
-          <FieldError id={firstName.errorId} message={errors.firstName?.message} />
+          <FieldError id={ids.firstNameError} message={errors.firstName?.message} />
         </div>
         <div className="grid content-start gap-1.5">
-          <Label htmlFor={lastName.id}>Last name</Label>
+          <Label htmlFor={ids.lastName}>Last name</Label>
           <Input
-            id={lastName.id}
+            id={ids.lastName}
             autoComplete="off"
-            aria-invalid={lastName.invalid}
-            aria-describedby={lastName.describedBy}
+            aria-invalid={errors.lastName ? true : undefined}
+            aria-describedby={errors.lastName ? ids.lastNameError : undefined}
             {...register("lastName")}
           />
-          <FieldError id={lastName.errorId} message={errors.lastName?.message} />
+          <FieldError id={ids.lastNameError} message={errors.lastName?.message} />
         </div>
       </div>
 
       <div className="grid gap-1.5">
-        <Label htmlFor={email.id}>Email</Label>
+        <Label htmlFor={ids.email}>Email</Label>
         <Input
-          id={email.id}
+          id={ids.email}
           type="email"
           inputMode="email"
           autoComplete="off"
           spellCheck={false}
           placeholder="name@company.com"
-          aria-invalid={email.invalid}
-          aria-describedby={email.describedBy}
+          aria-invalid={errors.email ? true : undefined}
+          aria-describedby={errors.email ? ids.emailError : undefined}
           {...register("email")}
         />
-        <FieldError id={email.errorId} message={errors.email?.message} />
+        <FieldError id={ids.emailError} message={errors.email?.message} />
       </div>
 
       <div className="mt-2 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">

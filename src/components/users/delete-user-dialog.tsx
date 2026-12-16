@@ -10,7 +10,7 @@ import {
   modalPopupClass,
   modalTitleClass,
 } from "@/components/ui/modal-styles";
-import { ApiClientError } from "@/lib/api/client";
+import { apiErrorMessage } from "@/lib/api/client";
 import type { DirectoryEntry } from "@/lib/users/directory";
 
 interface DeleteUserDialogProps {
@@ -42,11 +42,7 @@ export function DeleteUserDialog({
     try {
       await onConfirm(user);
     } catch (cause) {
-      setError(
-        cause instanceof ApiClientError
-          ? cause.message
-          : "Something went wrong. Please try again.",
-      );
+      setError(apiErrorMessage(cause));
     } finally {
       setPending(false);
     }
