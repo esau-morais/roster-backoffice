@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import {
-  applyResolvedTheme,
+  applyTheme,
   isTheme,
   resolveTheme,
   THEME_STORAGE_KEY,
@@ -111,8 +111,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const resolvedTheme = resolveTheme(theme, systemPrefersDark);
 
   useEffect(() => {
-    applyResolvedTheme(resolvedTheme);
-  }, [resolvedTheme]);
+    applyTheme(theme, resolvedTheme);
+  }, [theme, resolvedTheme]);
 
   const setTheme = useCallback((next: Theme) => {
     persistTheme(next);

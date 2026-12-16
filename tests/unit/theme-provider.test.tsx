@@ -66,6 +66,7 @@ beforeEach(() => {
   const root = document.documentElement;
   root.classList.remove("dark");
   delete root.dataset.theme;
+  delete root.dataset.themePreference;
   root.style.colorScheme = "";
 });
 
@@ -86,6 +87,7 @@ describe("ThemeProvider", () => {
     const root = document.documentElement;
     expect(root).not.toHaveClass("dark");
     expect(root.dataset.theme).toBe("light");
+    expect(root.dataset.themePreference).toBe("system");
     expect(root.style.colorScheme).toBe("light");
   });
 
@@ -98,6 +100,7 @@ describe("ThemeProvider", () => {
     expect(screen.getByTestId("resolved")).toHaveTextContent("dark");
     expect(document.documentElement).toHaveClass("dark");
     expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(document.documentElement.dataset.themePreference).toBe("dark");
     expect(document.documentElement.style.colorScheme).toBe("dark");
   });
 

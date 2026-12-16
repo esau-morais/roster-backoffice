@@ -464,3 +464,19 @@ test.describe("desktop viewport fit", () => {
     }
   }
 });
+
+test("the theme trigger shows the stored preference icon before any client script runs", async ({
+  page,
+}) => {
+  await page.route(/\/_next\/static\/.*\.js(\?.*)?$/, (route) => route.abort());
+  await page.addInitScript(() => {
+    localStorage.setItem("roster-theme", "dark");
+  });
+  await page.goto("/sign-in", { waitUntil: "domcontentloaded" });
+
+  const trigger = page.getByTitle("Change theme");
+  await expect(trigger.locator("svg.lucide-moon")).toBeVisible();
+  await expect(trigger.locator("svg.lucide-monitor")).toBeHidden();
+  await expect(trigger.locator("svg.lucide-sun")).toBeHidden();
+  await expect(page.locator("html")).toHaveAttribute("data-theme-preference", "dark");
+});

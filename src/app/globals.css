@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant pref-light (&:where([data-theme-preference="light"] *));
+@custom-variant pref-dark (&:where([data-theme-preference="dark"] *));
+@custom-variant pref-system (&:where([data-theme-preference="system"] *));
 
 :root {
   color-scheme: light;
