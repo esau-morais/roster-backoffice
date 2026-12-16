@@ -4,7 +4,6 @@ import { ReqResTransportError } from "./errors";
 export interface ReqResRequestOptions {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
-  /** ReqRes session token, forwarded as `Authorization: Bearer <token>`. */
   token?: string;
   timeoutMs?: number;
 }
@@ -15,11 +14,6 @@ export interface ReqResResult {
   body: unknown;
 }
 
-/**
- * Low-level ReqRes HTTP call. Returns non-2xx responses to the caller instead
- * of throwing so the service layer can decide how to map them. Only network,
- * timeout and unreadable-body failures raise ReqResTransportError.
- */
 export async function reqResRequest(
   path: string,
   options: ReqResRequestOptions = {},
@@ -73,7 +67,6 @@ export async function reqResRequest(
   return { status: response.status, ok: response.ok, body };
 }
 
-/** Pulls ReqRes's `{ error }` / `{ message }` text out of an error payload. */
 export function upstreamErrorMessage(body: unknown): string {
   if (!body || typeof body !== "object") return "";
   const record = body as Record<string, unknown>;

@@ -63,6 +63,10 @@ function isAuthRejection(result: ReqResResult): boolean {
   return result.status === 400 || result.status === 401;
 }
 
+function isUnknownToReqRes(result: ReqResResult): boolean {
+  return result.status === 404;
+}
+
 function isWriteLimitation(result: ReqResResult): boolean {
   return result.status === 401 || result.status === 403;
 }
@@ -129,11 +133,6 @@ export interface RegisterUserInput {
   lastName: string;
 }
 
-/**
- * POST /register. Returns the session identity with the ReqRes token.
- * When fallback is enabled, emails outside ReqRes's seed list still succeed
- * with a simulated token, matching the brief's "assume calls succeed" rule.
- */
 export async function registerUser(input: RegisterUserInput): Promise<SessionIdentity> {
   const config = getReqResConfig();
   const identity = {
@@ -152,7 +151,7 @@ export async function registerUser(input: RegisterUserInput): Promise<SessionIde
       return { ...identity, reqresToken: token };
     }
     if (isAuthRejection(result)) {
-      if (config.fallback) {
+      if (config.simulateFailures) {
         warnFallback(
           "register",
           `upstream returned ${result.status} (${upstreamErrorMessage(result.body) || "rejected"})`,
@@ -171,7 +170,7 @@ export async function registerUser(input: RegisterUserInput): Promise<SessionIde
     throw unexpected("register", result);
   } catch (error) {
     if (error instanceof ReqResError) throw error;
-    if (error instanceof ReqResTransportError && config.fallback) {
+    if (error instanceof ReqResTransportError && config.simulateFailures) {
       warnFallback("register", error.message);
       return { ...identity, reqresToken: simulatedToken("register") };
     }
@@ -184,10 +183,6 @@ export interface LoginUserInput {
   password: string;
 }
 
-/**
- * POST /login. ReqRes only returns a token, so the display name is derived from
- * the email local part (e.g. `eve.holt@reqres.in` becomes Eve Holt).
- */
 export async function loginUser(input: LoginUserInput): Promise<SessionIdentity> {
   const config = getReqResConfig();
   const { firstName, lastName } = namesFromEmail(input.email);
@@ -203,7 +198,7 @@ export async function loginUser(input: LoginUserInput): Promise<SessionIdentity>
       return { ...identity, reqresToken: token };
     }
     if (isAuthRejection(result)) {
-      if (config.fallback) {
+      if (config.simulateFailures) {
         warnFallback(
           "login",
           `upstream returned ${result.status} (${upstreamErrorMessage(result.body) || "rejected"})`,
@@ -221,7 +216,7 @@ export async function loginUser(input: LoginUserInput): Promise<SessionIdentity>
     throw unexpected("login", result);
   } catch (error) {
     if (error instanceof ReqResError) throw error;
-    if (error instanceof ReqResTransportError && config.fallback) {
+    if (error instanceof ReqResTransportError && config.simulateFailures) {
       warnFallback("login", error.message);
       return { ...identity, reqresToken: simulatedToken("login") };
     }
@@ -229,11 +224,6 @@ export async function loginUser(input: LoginUserInput): Promise<SessionIdentity>
   }
 }
 
-/**
- * Reads every page of GET /users, forwarding the caller's session token as
- * `Authorization: Bearer <token>`. Falls back to the bundled seed directory
- * when fallback is enabled and ReqRes cannot be read.
- */
 export async function listAllUsers(token: string): Promise<DirectoryUser[]> {
   const config = getReqResConfig();
   try {
@@ -268,7 +258,7 @@ export async function listAllUsers(token: string): Promise<DirectoryUser[]> {
     return [...seen.values()];
   } catch (error) {
     if (
-      config.fallback &&
+      config.simulateFailures &&
       (error instanceof ReqResError || error instanceof ReqResTransportError)
     ) {
       warnFallback("list users", error.message);
@@ -279,7 +269,6 @@ export async function listAllUsers(token: string): Promise<DirectoryUser[]> {
   }
 }
 
-/** POST /users. Requires the ReqRes API key; falls back to a simulated record. */
 export async function createUser(
   token: string,
   input: CreateUserInput,
@@ -309,7 +298,7 @@ export async function createUser(
       return simulatedUser(id, input, createdAt);
     }
     if (isWriteLimitation(result)) {
-      if (config.fallback) {
+      if (config.simulateFailures) {
         warnFallback(
           "create user",
           `upstream returned ${result.status} (${upstreamErrorMessage(result.body) || "rejected"})`,
@@ -321,7 +310,7 @@ export async function createUser(
     throw unexpected("create user", result);
   } catch (error) {
     if (error instanceof ReqResError) throw error;
-    if (error instanceof ReqResTransportError && config.fallback) {
+    if (error instanceof ReqResTransportError && config.simulateFailures) {
       warnFallback("create user", error.message);
       return simulatedUser(`sim-${randomId()}`, input, new Date().toISOString());
     }
@@ -329,7 +318,6 @@ export async function createUser(
   }
 }
 
-/** PUT /users/:id. Requires the ReqRes API key; falls back to a simulated update. */
 export async function updateUser(
   token: string,
   id: string,
@@ -351,16 +339,15 @@ export async function updateUser(
     if (result.ok) {
       return simulatedUser(id, input);
     }
-    if (isWriteLimitation(result) && config.fallback) {
+    if (isWriteLimitation(result) && config.simulateFailures) {
       warnFallback(
         "update user",
         `upstream returned ${result.status} (${upstreamErrorMessage(result.body) || "rejected"})`,
       );
       return simulatedUser(id, input);
     }
-    if (result.status === 404) {
-      if (config.fallback) {
-        // Locally created users do not exist in ReqRes's seed collection.
+    if (isUnknownToReqRes(result)) {
+      if (config.simulateFailures) {
         warnFallback("update user", `upstream returned 404 for user ${id}`);
         return simulatedUser(id, input);
       }
@@ -376,7 +363,7 @@ export async function updateUser(
     throw unexpected("update user", result);
   } catch (error) {
     if (error instanceof ReqResError) throw error;
-    if (error instanceof ReqResTransportError && config.fallback) {
+    if (error instanceof ReqResTransportError && config.simulateFailures) {
       warnFallback("update user", error.message);
       return simulatedUser(id, input);
     }
@@ -384,7 +371,6 @@ export async function updateUser(
   }
 }
 
-/** DELETE /users/:id. Requires the ReqRes API key; falls back to a simulated delete. */
 export async function deleteUser(token: string, id: string): Promise<void> {
   const config = getReqResConfig();
   try {
@@ -393,15 +379,15 @@ export async function deleteUser(token: string, id: string): Promise<void> {
       token,
     });
     if (result.ok) return;
-    if (isWriteLimitation(result) && config.fallback) {
+    if (isWriteLimitation(result) && config.simulateFailures) {
       warnFallback(
         "delete user",
         `upstream returned ${result.status} (${upstreamErrorMessage(result.body) || "rejected"})`,
       );
       return;
     }
-    if (result.status === 404) {
-      if (config.fallback) {
+    if (isUnknownToReqRes(result)) {
+      if (config.simulateFailures) {
         warnFallback("delete user", `upstream returned 404 for user ${id}`);
         return;
       }
@@ -417,7 +403,7 @@ export async function deleteUser(token: string, id: string): Promise<void> {
     throw unexpected("delete user", result);
   } catch (error) {
     if (error instanceof ReqResError) throw error;
-    if (error instanceof ReqResTransportError && config.fallback) {
+    if (error instanceof ReqResTransportError && config.simulateFailures) {
       warnFallback("delete user", error.message);
       return;
     }

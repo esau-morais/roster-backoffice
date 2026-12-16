@@ -4,17 +4,12 @@ export const DEFAULT_REQRES_TIMEOUT_MS = 10_000;
 export interface ReqResConfig {
   baseUrl: string;
   apiKey: string | null;
-  /** When true, known ReqRes demo limitations are answered with a simulated success. */
-  fallback: boolean;
+  simulateFailures: boolean;
   timeoutMs: number;
 }
 
 const FALSY = new Set(["false", "0", "no", "off"]);
 
-/**
- * Reads ReqRes settings from the environment on every call so tests and
- * deployments can change them without restarting module state.
- */
 export function getReqResConfig(
   env: Partial<Record<string, string | undefined>> = process.env,
 ): ReqResConfig {
@@ -31,5 +26,5 @@ export function getReqResConfig(
       ? parsedTimeout
       : DEFAULT_REQRES_TIMEOUT_MS;
 
-  return { baseUrl, apiKey, fallback, timeoutMs };
+  return { baseUrl, apiKey, simulateFailures: fallback, timeoutMs };
 }

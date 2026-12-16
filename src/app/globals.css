@@ -2,11 +2,6 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/*
- * Roster design tokens
- * Derived from the extracted taste canvas in taste/attio: crisp white paper,
- * ink-black type, cool slate neutrals, hairline borders and one cobalt accent.
- */
 :root {
   color-scheme: light;
 

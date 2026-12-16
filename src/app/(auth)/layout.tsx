@@ -5,7 +5,6 @@ import { Logo } from "@/components/ui/logo";
 import { ThemeMenu } from "@/components/ui/theme-menu";
 import { redirectIfAuthenticated } from "@/lib/auth/guards";
 
-/** Split layout shared by sign-up and sign-in. Active sessions skip it entirely. */
 export default async function AuthLayout({ children }: { children: ReactNode }) {
   await redirectIfAuthenticated();
 

@@ -1,15 +1,4 @@
 #!/usr/bin/env node
-/**
- * Tiny ReqRes-compatible mock used by the Playwright suite.
- *
- * It behaves like the real reqres.in demo API in the ways that matter here:
- * - the user collection is read-only (mutations succeed but never persist),
- * - mutations require an `x-api-key` header,
- * - only seed users can sign in or register.
- *
- * Every request is logged (with passwords redacted) so tests can assert that
- * the app forwarded the session token as `Authorization: Bearer <token>`.
- */
 import http from "node:http";
 
 const PORT = Number(process.env.MOCK_REQRES_PORT ?? 4010);
@@ -111,7 +100,6 @@ const server = http.createServer(async (req, res) => {
     (user) => user.email.toLowerCase() === String(body.email ?? "").toLowerCase(),
   );
 
-  // ---- Auth ----
   if (pathname === "/api/login" && method === "POST") {
     if (!body.email || !body.password) {
       return send(res, 400, { error: "Missing email or username" });
@@ -130,7 +118,6 @@ const server = http.createServer(async (req, res) => {
     return send(res, 200, { id: seedMatch.id, token: `e2e-token-${seedMatch.id}` });
   }
 
-  // ---- Users collection ----
   if (pathname === "/api/users" && method === "GET") {
     const page = Math.max(1, Number(url.searchParams.get("page") ?? "1") || 1);
     const perPageRaw = Number(url.searchParams.get("per_page") ?? "6") || 6;

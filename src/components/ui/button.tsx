@@ -35,7 +35,6 @@ export const buttonVariants = cva(
 
 export interface ButtonProps
   extends ComponentPropsWithRef<"button">, VariantProps<typeof buttonVariants> {
-  /** Renders the button styles on another element, such as a link, via Base UI composition. */
   render?: useRender.RenderProp;
   loading?: boolean;
 }

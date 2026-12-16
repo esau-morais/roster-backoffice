@@ -8,7 +8,6 @@ import {
 
 const NO_STORE = { "cache-control": "no-store" };
 
-/** Returns the signed-in user's public identity; never exposes the ReqRes token. */
 export async function GET(request: NextRequest) {
   const session = await verifySessionToken(
     request.cookies.get(SESSION_COOKIE_NAME)?.value,

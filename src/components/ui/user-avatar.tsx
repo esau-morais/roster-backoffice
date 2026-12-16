@@ -10,7 +10,6 @@ const SIZES = {
   lg: { box: "size-12 text-sm", px: 48 },
 } as const;
 
-/** Six deterministic tint pairs; the avatar falls back to initials on failure. */
 const TINTS = [
   "bg-[#e8f1ff] text-[#0a4fc4] dark:bg-[#13233d] dark:text-[#a5c8ff]",
   "bg-[#eaf7ef] text-[#0b6b3a] dark:bg-[#0d2a1e] dark:text-[#6ee7a8]",

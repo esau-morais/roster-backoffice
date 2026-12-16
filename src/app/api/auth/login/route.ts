@@ -15,7 +15,6 @@ import {
 import { loginUser } from "@/lib/reqres/service";
 import { loginSchema } from "@/lib/validation/auth";
 
-/** Verifies credentials with ReqRes and starts an httpOnly cookie session. */
 export async function POST(request: NextRequest) {
   const parsed = await readJsonBody(request);
   if (!parsed.ok) {

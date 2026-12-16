@@ -1,22 +1,18 @@
 # syntax=docker/dockerfile:1.7
 
-# ---- Base ---------------------------------------------------------------
 FROM oven/bun:1.4.5-alpine AS base
 WORKDIR /app
 
-# ---- Dependencies -------------------------------------------------------
 FROM base AS deps
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 
-# ---- Build --------------------------------------------------------------
 FROM base AS builder
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN bun run build
 
-# ---- Runtime ------------------------------------------------------------
 FROM node:26-alpine AS runner
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \

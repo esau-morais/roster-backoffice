@@ -27,11 +27,6 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-/**
- * Tiny external store for the appearance preference. localStorage is the
- * source of truth (so closing and reopening the app keeps the choice); a
- * module-level fallback keeps it working when storage is blocked.
- */
 const listeners = new Set<() => void>();
 let fallbackTheme: Theme = "system";
 let storageUnavailable = false;
@@ -115,8 +110,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   );
   const resolvedTheme = resolveTheme(theme, systemPrefersDark);
 
-  // Keep the <html> classes in sync with the store. The inline head script
-  // applies the same values before first paint to avoid a theme flash.
   useEffect(() => {
     applyResolvedTheme(resolvedTheme);
   }, [resolvedTheme]);

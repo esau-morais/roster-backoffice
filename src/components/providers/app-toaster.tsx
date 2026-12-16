@@ -3,7 +3,6 @@
 import { Toaster } from "sonner";
 import { useTheme } from "./theme-provider";
 
-/** Sonner toasts styled with Roster tokens and kept in sync with the theme. */
 export function AppToaster() {
   const { resolvedTheme } = useTheme();
   return (

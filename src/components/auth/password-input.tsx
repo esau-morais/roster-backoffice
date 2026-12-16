@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 
 export type PasswordInputProps = Omit<ComponentPropsWithRef<"input">, "type">;
 
-/** Password field with an accessible show/hide toggle. */
 export function PasswordInput({ className, ...props }: PasswordInputProps) {
   const [visible, setVisible] = useState(false);
   return (

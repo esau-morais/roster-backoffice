@@ -13,7 +13,6 @@ const OPTIONS: Array<{ value: Theme; label: string; icon: typeof Sun }> = [
   { value: "system", label: "System", icon: Monitor },
 ];
 
-/** Compact appearance switcher: light, dark, or follow the operating system. */
 export function ThemeMenu({ className }: { className?: string }) {
   const { theme, resolvedTheme, setTheme } = useTheme();
   const ActiveIcon = theme === "dark" ? Moon : theme === "light" ? Sun : Monitor;

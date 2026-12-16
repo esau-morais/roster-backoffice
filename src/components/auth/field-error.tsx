@@ -1,6 +1,5 @@
 import { AlertCircle } from "lucide-react";
 
-/** Inline validation message linked to its input through aria-describedby. */
 export function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (

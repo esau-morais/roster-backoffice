@@ -15,10 +15,6 @@ import {
 import { registerUser } from "@/lib/reqres/service";
 import { registerSchema } from "@/lib/validation/auth";
 
-/**
- * Creates a Roster session. The form validates too, but the password pair is
- * re-checked here so a mismatch never reaches ReqRes /register.
- */
 export async function POST(request: NextRequest) {
   const parsed = await readJsonBody(request);
   if (!parsed.ok) {

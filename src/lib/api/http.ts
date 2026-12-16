@@ -32,7 +32,6 @@ export function jsonError(
   return NextResponse.json({ error }, { status });
 }
 
-/** Flattens Zod issues into `{ field: [messages] }` for the client forms. */
 export function fieldErrorsFromZod(error: z.ZodError): Record<string, string[]> {
   const result: Record<string, string[]> = {};
   for (const issue of error.issues) {
@@ -51,7 +50,6 @@ export type BodyReadResult =
       message: string;
     };
 
-/** Reads a JSON body with a small size cap (auth payloads are tiny). */
 export async function readJsonBody(request: Request): Promise<BodyReadResult> {
   const declaredLength = Number(request.headers.get("content-length"));
   if (Number.isFinite(declaredLength) && declaredLength > MAX_JSON_BODY_CHARS) {
@@ -103,7 +101,6 @@ export async function readJsonBody(request: Request): Promise<BodyReadResult> {
   }
 }
 
-/** Maps thrown service errors to API responses without leaking internals. */
 export function handleRouteError(
   error: unknown,
   scope = "api",

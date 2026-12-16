@@ -6,10 +6,6 @@ export type ReqResErrorCode =
   | "upstream_unavailable"
   | "upstream_error";
 
-/**
- * Error surfaced by the ReqRes service layer. `status` is the HTTP status the
- * Roster API should answer with; `upstreamStatus` keeps what ReqRes returned.
- */
 export class ReqResError extends Error {
   readonly code: ReqResErrorCode;
   readonly status: number;
@@ -32,7 +28,6 @@ export class ReqResError extends Error {
   }
 }
 
-/** Thrown by the HTTP client when fetch fails, times out, or the body is unreadable. */
 export class ReqResTransportError extends Error {
   constructor(message: string, options?: { cause?: unknown }) {
     super(message, options);

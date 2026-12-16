@@ -24,10 +24,6 @@ const passwordField = z.string().superRefine((value, ctx) => {
   }
 });
 
-/**
- * Sign-up payload. `confirmPassword` is validated here as well as in the form
- * so a mismatched pair can never reach the ReqRes /register call.
- */
 export const registerSchema = z
   .object({
     firstName: nameField("First name"),
@@ -64,10 +60,6 @@ export interface PasswordStrength {
   label: "Too short" | "Fair" | "Good" | "Strong";
 }
 
-/**
- * Lightweight strength hint for the sign-up meter (not a security guarantee).
- * Minimum valid passwords score at least "Fair"; length and variety lift it.
- */
 export function passwordStrength(password: string): PasswordStrength {
   if (password.length < PASSWORD_MIN_LENGTH) {
     return { score: 0, label: "Too short" };
