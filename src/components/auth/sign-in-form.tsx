@@ -10,9 +10,8 @@ import {
   DEMO_EMAIL,
   DEMO_PASSWORD,
   DemoCredentials,
-  focusSubmit,
-  pulseSubmit,
 } from "@/components/auth/demo-credentials";
+import { focusSubmit, pulseSubmit } from "@/components/auth/submit-focus";
 import { FieldError } from "@/components/auth/field-error";
 import { FormErrorBanner } from "@/components/auth/form-error-banner";
 import { PasswordInput } from "@/components/auth/password-input";
