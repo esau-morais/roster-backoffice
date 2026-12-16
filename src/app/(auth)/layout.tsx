@@ -31,7 +31,6 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
 
         <footer className="text-ink-muted flex items-center justify-between gap-4 px-6 py-5 text-[12px] leading-4 sm:px-10 [@media(max-height:860px)]:py-3">
           <span>© 2026 Roster</span>
-          <span className="hidden sm:inline">Demo back-office on ReqRes</span>
         </footer>
       </div>
 

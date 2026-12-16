@@ -1,9 +1,9 @@
-import { Check, ChevronLeft, ChevronRight, Search, ShieldCheck } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Search } from "lucide-react";
 
 const FEATURES = [
-  "Six people per page, never a wall of rows",
-  "Create, edit, and remove in a couple of clicks",
-  "Light or dark, remembered between visits",
+  "Search users by name or email",
+  "Add, edit or remove a user in a couple of clicks",
+  "Six users per page, so the list stays easy to scan",
 ];
 
 const TINTS = [
@@ -23,17 +23,17 @@ const PREVIEW_ROWS = [
   {
     initials: "GB",
     name: "George Bluth",
-    email: "george.bluth@reqres.in",
+    email: "george.bluth@acme.com",
     role: "Admin",
   },
   {
     initials: "JW",
     name: "Janet Weaver",
-    email: "janet.weaver@reqres.in",
+    email: "janet.weaver@acme.com",
     role: "Member",
   },
-  { initials: "EW", name: "Emma Wong", email: "emma.wong@reqres.in", role: "Member" },
-  { initials: "EH", name: "Eve Holt", email: "eve.holt@reqres.in", role: "Guest" },
+  { initials: "EW", name: "Emma Wong", email: "emma.wong@acme.com", role: "Member" },
+  { initials: "EH", name: "Eve Holt", email: "eve.holt@acme.com", role: "Guest" },
 ];
 
 function DirectoryPreview() {
@@ -50,7 +50,7 @@ function DirectoryPreview() {
               Directory
             </span>
             <span className="border-border bg-surface text-ink-muted rounded-full border px-2 py-0.5 text-[11px] leading-4 font-medium">
-              12 people
+              12 users
             </span>
           </div>
           <span
@@ -58,7 +58,7 @@ function DirectoryPreview() {
             className="border-border bg-surface text-ink-muted hidden h-7 w-32 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] sm:flex"
           >
             <Search className="size-3" />
-            Search people
+            Search users
           </span>
         </div>
 
@@ -106,13 +106,6 @@ function DirectoryPreview() {
           </span>
         </figcaption>
       </figure>
-
-      <div className="border-border bg-background shadow-popover absolute -bottom-5 -left-4 hidden items-center gap-2 rounded-xl border px-3 py-2 sm:flex">
-        <ShieldCheck aria-hidden="true" className="text-accent size-4" />
-        <span className="text-foreground text-[12px] font-medium">
-          Session kept in an httpOnly cookie
-        </span>
-      </div>
     </div>
   );
 }
@@ -131,14 +124,13 @@ export function BrandPanel() {
 
       <div className="relative flex min-h-0 flex-1 items-center px-12 py-12 xl:px-20 [@media(max-height:860px)]:py-6">
         <div className="mx-auto w-full max-w-[520px]">
-          <p className="eyebrow">Back-office · People directory</p>
+          <p className="eyebrow">User directory</p>
           <h2 className="text-foreground mt-5 max-w-[430px] text-[40px] leading-[1.07] font-semibold tracking-[-0.03em] text-balance xl:text-[48px] [@media(max-height:860px)]:mt-3 [@media(max-height:860px)]:text-[34px]">
-            The people directory, <span className="text-primary">without</span> the
-            busywork.
+            Your team&apos;s users,{" "}
+            <span className="text-primary">all in one place</span>.
           </h2>
           <p className="text-ink-soft mt-5 max-w-[430px] text-[15px] leading-6 [@media(max-height:860px)]:mt-3">
-            Roster keeps everyday admin calm: a tidy page of people, quick edits, and a
-            theme that follows you. Built on Next.js and the ReqRes API.
+            Find anyone in seconds, update their details, and keep your team list tidy.
           </p>
 
           <div className="mt-9 [@media(max-height:640px)]:hidden [@media(max-height:860px)]:mt-6">
@@ -163,7 +155,7 @@ export function BrandPanel() {
 
       <div className="border-border relative border-t px-12 py-4 xl:px-20">
         <p className="text-ink-muted mx-auto max-w-[520px] text-[12px] leading-4 font-medium">
-          No setup · Works with the public ReqRes demo
+          No setup needed. Try it with the demo account.
         </p>
       </div>
     </aside>

@@ -45,7 +45,7 @@ export function SignInForm() {
     try {
       const result = await postJson<AuthSuccessResponse>("/api/auth/login", values);
       toast.success(`Welcome back, ${result.user.firstName}`, {
-        description: "Your session is active.",
+        description: "You're signed in.",
       });
       router.push(result.redirectTo || "/dashboard");
       router.refresh();

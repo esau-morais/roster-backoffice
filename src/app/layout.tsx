@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     template: "%s · Roster",
   },
   description:
-    "Roster is a calm, fast back-office for managing people, built with Next.js and the ReqRes API.",
+    "Find, add, edit and remove the users in your workspace, all in one place.",
   applicationName: "Roster",
   robots: { index: false, follow: false },
 };

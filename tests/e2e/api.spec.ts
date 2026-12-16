@@ -176,7 +176,7 @@ test.describe("POST /api/auth/register", () => {
     expect(response.headers()["set-cookie"]).toBeUndefined();
     const error = await readError(response);
     expect(error.code).toBe("registration_rejected");
-    expect(error.message).toContain("seed emails");
+    expect(error.message).toContain("Use the demo account");
   });
 });
 

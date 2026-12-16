@@ -9,7 +9,7 @@ export const userInputSchema = z.object({
 
 export const userIdSchema = z
   .string()
-  .regex(/^[A-Za-z0-9_-]{1,64}$/, "User id is not valid.");
+  .regex(/^[A-Za-z0-9_-]{1,64}$/, "We couldn't find that user.");
 
 export type UserFormValues = z.input<typeof userInputSchema>;
 export type UserInput = z.output<typeof userInputSchema>;

@@ -357,7 +357,7 @@ describe("SignInForm", () => {
     await waitFor(() => expect(pushMock).toHaveBeenCalledWith("/dashboard"));
     expect(refreshMock).toHaveBeenCalledTimes(1);
     expect(toastSuccessMock).toHaveBeenCalledWith("Welcome back, Eve", {
-      description: "Your session is active.",
+      description: "You're signed in.",
     });
   });
 

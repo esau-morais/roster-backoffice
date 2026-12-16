@@ -128,7 +128,7 @@ describe("registerUser", () => {
         code: "registration_rejected",
         status: 400,
         upstreamStatus: 400,
-        message: /seed emails/,
+        message: /Use the demo account/,
       },
     );
     expect(error.upstreamError).toBe("Note: Only defined users succeed registration");
@@ -455,7 +455,7 @@ describe("createUser", () => {
       code: "upstream_rejected",
       status: 502,
       upstreamStatus: 401,
-      message: /REQRES_API_KEY/,
+      message: /couldn.t save that change/,
     });
   });
 
@@ -536,7 +536,7 @@ describe("updateUser", () => {
     await expectReqResError(updateUser("token", "999", input), {
       code: "not_found",
       status: 404,
-      message: /no longer exists/,
+      message: /no longer in the list/,
     });
 
     fetchMock.mockRejectedValueOnce(new TypeError("offline"));

@@ -15,7 +15,7 @@ export default function NotFound() {
       className="flex min-h-dvh flex-col items-center justify-center px-6 py-16 text-center"
     >
       <Logo />
-      <p className="eyebrow mt-10">404 · Off the roster</p>
+      <p className="eyebrow mt-10">Page not found</p>
       <h1 className="text-foreground mt-3 text-[32px] font-semibold tracking-[-0.03em] text-balance sm:text-[38px]">
         We couldn&apos;t find that page.
       </h1>

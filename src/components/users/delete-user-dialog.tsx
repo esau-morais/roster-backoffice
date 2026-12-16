@@ -58,8 +58,8 @@ export function DeleteUserDialog({
           </AlertDialog.Title>
           <AlertDialog.Description className={modalDescriptionClass}>
             <span className="text-foreground font-medium break-all">{user?.email}</span>{" "}
-            will be removed from the directory. Reloading the page brings back the
-            original ReqRes users.
+            will be removed from the list. This is a demo, so reloading the page brings
+            the original users back.
           </AlertDialog.Description>
           {error ? (
             <div className="mt-4">

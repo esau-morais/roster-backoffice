@@ -95,7 +95,7 @@ test("creates a user, lists it first and discards it on reload", async ({ page }
   await expect(rows(page).first()).toContainText("Ada Lovelace");
   await expect(rows(page).first()).toContainText("New");
   await expect(directory(page)).toContainText("13 users");
-  await expect(directory(page)).toContainText("1 local change.");
+  await expect(directory(page)).toContainText("1 unsaved change.");
 
   const log = await mockRequests(page.request);
   const created = log.find(

@@ -221,7 +221,7 @@ describe("UserDirectory", () => {
     expect(listedNames()[0]).toBe("Ada Lovelace");
     const firstRow = screen.getAllByRole("row")[1];
     expect(within(firstRow).getByText("New")).toBeInTheDocument();
-    expect(screen.getByText(/1 local change\./)).toBeInTheDocument();
+    expect(screen.getByText(/1 unsaved change\./)).toBeInTheDocument();
     expect(screen.getByText(/Showing/)).toHaveTextContent("Showing 1–6 of 13");
   });
 
@@ -290,13 +290,13 @@ describe("UserDirectory", () => {
       "First7 Last7",
     ]);
     expect(screen.getByText(/Showing/)).toHaveTextContent("Showing 1–6 of 11");
-    expect(screen.getByText(/1 local change\./)).toBeInTheDocument();
+    expect(screen.getByText(/1 unsaved change\./)).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Discard changes" }));
 
     await waitFor(() => expect(listedNames()).toContain("First3 Last3"));
     expect(screen.getByText(/Showing/)).toHaveTextContent("Showing 1–6 of 12");
-    expect(screen.queryByText(/local change/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/unsaved change/)).not.toBeInTheDocument();
     expect(sentRequests().map(({ method, url }) => `${method} ${url}`)).toContain(
       "GET /api/users",
     );
@@ -324,7 +324,7 @@ describe("UserDirectory", () => {
     await dialogClosed("alertdialog");
 
     expect(listedNames()).toContain("First3 Last3");
-    expect(screen.queryByText(/local change/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/unsaved change/)).not.toBeInTheDocument();
   });
 
   it("disables removing the signed-in user whatever the email casing", () => {
