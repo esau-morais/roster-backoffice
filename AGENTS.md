@@ -48,7 +48,7 @@ Roster is a public coding-challenge demo: a back-office user console built on Ne
 - `src/lib/validation/` holds the Zod schemas shared by forms and routes: `fields.ts` (name, email), `auth.ts`, `user.ts` (user input, path-safe id).
 - `src/lib/users/directory.ts` holds the pure directory logic (paging, search, local create/update/remove, duplicate email). `src/lib/users/api.ts` has the browser calls and the `["users"]` query key.
 - `src/components/users/` is the directory UI. `src/app/dashboard/page.tsx` streams it inside `<Suspense>` and seeds the cache with `initialUsers` from the server.
-- `src/lib/theme.ts` and `src/components/providers/theme-provider.tsx` handle the theme. The key is `roster-theme` in localStorage, and an inline init script sets the `dark` class before paint.
+- `src/lib/theme.ts` and `src/components/providers/theme-provider.tsx` handle the theme. The key is `roster-theme` in localStorage, and an inline init script sets the `dark` class and `data-theme-preference` before paint. The `pref-light`, `pref-dark` and `pref-system` variants in `globals.css` read that attribute, so the `ThemeMenu` trigger icon is right in the server HTML.
 - `src/proxy.ts` sets a per-request nonce CSP and the security headers. Next.js 16 calls this file `proxy`, not `middleware`.
 - `src/components/ui/` holds primitives, `src/components/auth/` the forms, `src/components/providers/` the theme and toaster.
 - `tests/unit/` is Vitest with jsdom. `tests/e2e/` is Playwright plus `mock-reqres.mjs`.
@@ -65,6 +65,10 @@ Roster is a public coding-challenge demo: a back-office user console built on Ne
 - UI primitives come from Base UI (`@base-ui/react`), not Radix. Radix was removed in `b24c9c4`.
 - `Button` composes through a `render` prop via `useRender`, not `asChild`.
 - In `ThemeMenu`, each `Menu.RadioItem` needs `closeOnClick`. Base UI defaults it to `false`, so the menu would stay open after a pick.
+- Type is Inter only. Newsreader and JetBrains Mono were removed, and the `.eyebrow` class is a small Inter label. Do not add a serif or mono font.
+- Buttons take their layered shadows from the `--elevation-button-*` tokens in `globals.css` (`shadow-button-primary`, `-danger`, `-secondary`). Primary is jade, and dark mode is a neutral near-black, not blue-tinted.
+- Auth screens must fit 100dvh at 1440x900 and 1366x768 without page scroll. A desktop E2E test enforces it, so tighten spacing under `[@media(max-height:860px)]` instead of letting the page grow.
+- `/dashboard` is an app shell: the wrapper is `h-dvh overflow-hidden` and only `<main>` scrolls. Do not rely on `window.scrollY` there. The logo is plain text on the dashboard, because a link to the current page would reload it and drop `?page=` and `?q=`.
 - Tailwind CSS 4. Tokens are CSS variables in `src/app/globals.css`. Dark mode is class-based through `@custom-variant dark`.
 - Next.js 16 has breaking changes. When unsure about an API, read `node_modules/next/dist/docs/` before writing code.
 - Forms use react-hook-form with Zod. Toasts use sonner.
