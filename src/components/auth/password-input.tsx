@@ -5,9 +5,10 @@ import { useState, type ComponentPropsWithRef } from "react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-export type PasswordInputProps = Omit<ComponentPropsWithRef<"input">, "type">;
-
-export function PasswordInput({ className, ...props }: PasswordInputProps) {
+export function PasswordInput({
+  className,
+  ...props
+}: Omit<ComponentPropsWithRef<"input">, "type">) {
   const [visible, setVisible] = useState(false);
   return (
     <div className="relative">

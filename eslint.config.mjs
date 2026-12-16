@@ -19,6 +19,7 @@ const eslintConfig = defineConfig([
     "bench/**",
     ".open-next/**",
     ".wrangler/**",
+    ".claude/**",
   ]),
 ]);
 

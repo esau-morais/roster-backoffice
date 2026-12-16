@@ -21,12 +21,32 @@ export interface ApiRequestOptions {
   signal?: AbortSignal;
 }
 
+const FALLBACK_MESSAGE = "Something went wrong. Please try again.";
+
+export function apiErrorMessage(error: unknown): string {
+  return error instanceof ApiClientError ? error.message : FALLBACK_MESSAGE;
+}
+
+export function serverFieldErrors<Field extends string>(
+  error: unknown,
+  fields: readonly Field[],
+): Array<[Field, string]> {
+  if (!(error instanceof ApiClientError)) return [];
+  return fields.flatMap((field): Array<[Field, string]> => {
+    const message = error.fieldErrors?.[field]?.[0];
+    return message ? [[field, message]] : [];
+  });
+}
+
 function asFieldErrors(value: unknown): Record<string, string[]> | undefined {
   if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
   const result: Record<string, string[]> = {};
-  for (const [key, messages] of Object.entries(value as Record<string, unknown>)) {
-    if (Array.isArray(messages) && messages.every((item) => typeof item === "string")) {
-      result[key] = messages as string[];
+  for (const [key, messages] of Object.entries(value)) {
+    if (
+      Array.isArray(messages) &&
+      messages.every((item): item is string => typeof item === "string")
+    ) {
+      result[key] = messages;
     }
   }
   return Object.keys(result).length > 0 ? result : undefined;
@@ -77,7 +97,7 @@ export async function apiRequest<T>(
     const message =
       typeof errorPayload?.message === "string"
         ? errorPayload.message
-        : "Something went wrong. Please try again.";
+        : FALLBACK_MESSAGE;
     const code =
       typeof errorPayload?.code === "string" ? errorPayload.code : "unknown_error";
     throw new ApiClientError(message, {
@@ -90,10 +110,6 @@ export async function apiRequest<T>(
   return payload as T;
 }
 
-export function postJson<T>(
-  url: string,
-  body: unknown,
-  options: { signal?: AbortSignal } = {},
-): Promise<T> {
-  return apiRequest<T>(url, { method: "POST", body, signal: options.signal });
+export function postJson<T>(url: string, body: unknown): Promise<T> {
+  return apiRequest<T>(url, { method: "POST", body });
 }

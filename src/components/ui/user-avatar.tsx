@@ -7,7 +7,6 @@ import { avatarTintFor, cn, initials } from "@/lib/utils";
 const SIZES = {
   sm: { box: "size-7 text-[10px]", px: 28 },
   md: { box: "size-9 text-xs", px: 36 },
-  lg: { box: "size-12 text-sm", px: 48 },
 } as const;
 
 const TINTS = [
@@ -19,16 +18,13 @@ const TINTS = [
   "bg-[#e7f6f8] text-[#0b6470] dark:bg-[#0c2529] dark:text-[#7fd8e6]",
 ] as const;
 
-export type AvatarSize = keyof typeof SIZES;
-
-export interface UserAvatarProps {
+interface UserAvatarProps {
   id: string | number;
   firstName: string;
   lastName: string;
   email?: string;
   src?: string | null;
-  size?: AvatarSize;
-  className?: string;
+  size?: keyof typeof SIZES;
 }
 
 export function UserAvatar({
@@ -38,7 +34,6 @@ export function UserAvatar({
   email = "",
   src,
   size = "md",
-  className,
 }: UserAvatarProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const spec = SIZES[size];
@@ -50,7 +45,6 @@ export function UserAvatar({
         className={cn(
           "bg-surface-strong ring-border relative inline-flex shrink-0 overflow-hidden rounded-full ring-1",
           spec.box,
-          className,
         )}
       >
         <Image
@@ -74,7 +68,6 @@ export function UserAvatar({
         "inline-flex shrink-0 items-center justify-center rounded-full font-semibold tracking-[-0.02em] ring-1 ring-black/[0.04] select-none ring-inset dark:ring-white/[0.08]",
         spec.box,
         TINTS[avatarTintFor(id)] ?? TINTS[0],
-        className,
       )}
     >
       {initials(firstName, lastName, email)}

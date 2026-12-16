@@ -1,11 +1,5 @@
 import type { NextRequest } from "next/server";
-import {
-  fieldErrorsFromZod,
-  handleRouteError,
-  jsonError,
-  jsonOk,
-  readJsonBody,
-} from "@/lib/api/http";
+import { handleRouteError, jsonOk, parseJsonBody } from "@/lib/api/http";
 import {
   createSessionToken,
   SESSION_COOKIE_NAME,
@@ -16,23 +10,11 @@ import { registerUser } from "@/lib/reqres/service";
 import { registerSchema } from "@/lib/validation/auth";
 
 export async function POST(request: NextRequest) {
-  const parsed = await readJsonBody(request);
-  if (!parsed.ok) {
-    return jsonError(parsed.status, parsed.code, parsed.message);
-  }
-
-  const validation = registerSchema.safeParse(parsed.data);
-  if (!validation.success) {
-    return jsonError(
-      422,
-      "validation_error",
-      "Please check the highlighted fields.",
-      fieldErrorsFromZod(validation.error),
-    );
-  }
+  const input = await parseJsonBody(request, registerSchema);
+  if (!input.ok) return input.response;
 
   try {
-    const identity = await registerUser(validation.data);
+    const identity = await registerUser(input.value);
     const token = await createSessionToken(identity);
     const response = jsonOk(
       { user: toPublicUser(identity), redirectTo: "/dashboard" },

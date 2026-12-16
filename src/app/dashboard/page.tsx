@@ -12,17 +12,9 @@ export const metadata: Metadata = {
   title: "Dashboard",
 };
 
-async function loadInitialUsers(token: string) {
-  try {
-    return await listAllUsers(token);
-  } catch {
-    return null;
-  }
-}
-
 async function DirectorySection() {
   const session = await requireSession();
-  const initialUsers = await loadInitialUsers(session.reqresToken);
+  const initialUsers = await listAllUsers(session.reqresToken).catch(() => null);
   return (
     <QueryProvider>
       <UserDirectory initialUsers={initialUsers} currentUserEmail={session.email} />

@@ -1,12 +1,10 @@
 import type { NextRequest } from "next/server";
-import { jsonError, jsonOk } from "@/lib/api/http";
+import { jsonError, jsonOk, NO_STORE_HEADERS } from "@/lib/api/http";
 import {
   SESSION_COOKIE_NAME,
   toPublicUser,
   verifySessionToken,
 } from "@/lib/auth/session";
-
-const NO_STORE = { "cache-control": "no-store" };
 
 export async function GET(request: NextRequest) {
   const session = await verifySessionToken(
@@ -15,7 +13,8 @@ export async function GET(request: NextRequest) {
   if (!session) {
     return jsonError(401, "unauthenticated", "No active session.");
   }
-  const response = jsonOk({ authenticated: true, user: toPublicUser(session) });
-  response.headers.set("cache-control", NO_STORE["cache-control"]);
-  return response;
+  return jsonOk(
+    { authenticated: true, user: toPublicUser(session) },
+    { headers: NO_STORE_HEADERS },
+  );
 }

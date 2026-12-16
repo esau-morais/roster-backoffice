@@ -1,13 +1,6 @@
-import { cn } from "@/lib/utils";
-
-export interface LogoProps {
-  className?: string;
-  showWordmark?: boolean;
-}
-
-export function Logo({ className, showWordmark = true }: LogoProps) {
+export function Logo() {
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
+    <span className="inline-flex items-center gap-2.5">
       <svg
         viewBox="0 0 28 28"
         aria-hidden="true"
@@ -43,11 +36,9 @@ export function Logo({ className, showWordmark = true }: LogoProps) {
           className="fill-background"
         />
       </svg>
-      {showWordmark ? (
-        <span className="text-foreground text-[17px] leading-none font-semibold tracking-[-0.025em]">
-          Roster
-        </span>
-      ) : null}
+      <span className="text-foreground text-[17px] leading-none font-semibold tracking-[-0.025em]">
+        Roster
+      </span>
     </span>
   );
 }

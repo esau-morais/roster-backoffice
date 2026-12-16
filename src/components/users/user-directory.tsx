@@ -1,19 +1,29 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, RotateCcw, Search, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useDeferredValue, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { FormErrorBanner } from "@/components/auth/form-error-banner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { DirectoryUser } from "@/lib/reqres/types";
-import { fetchUsers, USERS_QUERY_KEY } from "@/lib/users/api";
 import {
+  createUserRequest,
+  deleteUserRequest,
+  fetchUsers,
+  updateUserRequest,
+  USERS_QUERY_KEY,
+} from "@/lib/users/api";
+import {
+  displayName,
   paginate,
   parsePageParam,
   searchUsers,
+  withCreatedUser,
+  withoutUser,
+  withUpdatedUser,
   type DirectoryEntry,
 } from "@/lib/users/directory";
 import { pluralize } from "@/lib/utils";
@@ -23,7 +33,6 @@ import { DirectoryPagination } from "./directory-pagination";
 import { DirectoryTableSkeleton } from "./directory-skeleton";
 import { UserFormDialog, type UserFormTarget } from "./user-form-dialog";
 import { UserTable } from "./user-table";
-import { useCreateUser, useDeleteUser, useUpdateUser } from "./use-user-mutations";
 
 interface UserDirectoryProps {
   initialUsers: DirectoryUser[] | null;
@@ -39,16 +48,11 @@ function writeUrl(update: (params: URLSearchParams) => void, mode: "push" | "rep
   else window.history.replaceState(null, "", url);
 }
 
-function displayName(user: DirectoryUser): string {
-  return `${user.firstName} ${user.lastName}`.trim() || user.email;
-}
-
 export function UserDirectory({ initialUsers, currentUserEmail }: UserDirectoryProps) {
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
   const requestedPage = parsePageParam(searchParams.get("page"));
   const [search, setSearch] = useState(() => searchParams.get("q") ?? "");
-  const deferredSearch = useDeferredValue(search);
   const [removedCount, setRemovedCount] = useState(0);
 
   const [formOpen, setFormOpen] = useState(false);
@@ -61,15 +65,30 @@ export function UserDirectory({ initialUsers, currentUserEmail }: UserDirectoryP
     queryFn: ({ signal }) => fetchUsers(signal),
     initialData: initialUsers ?? undefined,
   });
-  const createUser = useCreateUser();
-  const updateUser = useUpdateUser();
-  const deleteUser = useDeleteUser();
+  const setUsers = (update: (users: DirectoryEntry[]) => DirectoryEntry[]) =>
+    queryClient.setQueryData<DirectoryEntry[]>(USERS_QUERY_KEY, (users = []) =>
+      update(users),
+    );
+  const createUser = useMutation({
+    mutationFn: createUserRequest,
+    onSuccess: (user) => setUsers((users) => withCreatedUser(users, user)),
+  });
+  const updateUser = useMutation({
+    mutationFn: ({ id, input }: { id: string; input: UserInput }) =>
+      updateUserRequest(id, input),
+    onSuccess: (user) => setUsers((users) => withUpdatedUser(users, user)),
+  });
+  const deleteUser = useMutation({
+    mutationFn: deleteUserRequest,
+    onSuccess: (_, id) => setUsers((users) => withoutUser(users, id)),
+  });
 
   const users = usersQuery.data ?? [];
-  const matches = searchUsers(users, deferredSearch);
+  const query = search.trim();
+  const matches = searchUsers(users, query);
   const slice = paginate(matches, requestedPage);
   const changedCount = users.filter((user) => user.change).length + removedCount;
-  const searching = deferredSearch.trim().length > 0;
+  const searching = query.length > 0;
 
   const goToPage = (page: number) => {
     writeUrl((params) => {
@@ -138,7 +157,7 @@ export function UserDirectory({ initialUsers, currentUserEmail }: UserDirectoryP
   };
 
   const summary = searching
-    ? `${slice.total} ${pluralize(slice.total, "match", "matches")} for "${deferredSearch.trim()}"`
+    ? `${slice.total} ${pluralize(slice.total, "match", "matches")} for "${query}"`
     : `${slice.total} ${pluralize(slice.total, "user")}`;
 
   return (
@@ -229,7 +248,7 @@ export function UserDirectory({ initialUsers, currentUserEmail }: UserDirectoryP
       ) : slice.items.length === 0 ? (
         <EmptyState
           searching={searching}
-          query={deferredSearch.trim()}
+          query={query}
           onClear={() => changeSearch("")}
           onCreate={openCreate}
         />

@@ -15,20 +15,14 @@ export function initials(firstName: string, lastName: string, email = ""): strin
 
 export function namesFromEmail(email: string): { firstName: string; lastName: string } {
   const local = email.split("@")[0] ?? "";
-  const parts = local
+  const [first, ...rest] = local
     .split(/[._+-]+/)
     .map((part) => part.trim())
     .filter(Boolean);
   const capitalize = (value: string) =>
-    value.length === 0
-      ? value
-      : value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
-  if (parts.length === 0) return { firstName: "There", lastName: "" };
-  if (parts.length === 1) return { firstName: capitalize(parts[0]!), lastName: "" };
-  return {
-    firstName: capitalize(parts[0]!),
-    lastName: parts.slice(1).map(capitalize).join(" "),
-  };
+    value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
+  if (!first) return { firstName: "There", lastName: "" };
+  return { firstName: capitalize(first), lastName: rest.map(capitalize).join(" ") };
 }
 
 export function pluralize(count: number, singular: string, plural?: string): string {

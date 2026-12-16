@@ -13,7 +13,7 @@ import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ApiClientError, postJson } from "@/lib/api/client";
+import { apiErrorMessage, postJson, serverFieldErrors } from "@/lib/api/client";
 import type { AuthSuccessResponse } from "@/lib/auth/types";
 import { loginSchema, type LoginFormValues } from "@/lib/validation/auth";
 
@@ -50,17 +50,12 @@ export function SignInForm() {
       router.push(result.redirectTo || "/dashboard");
       router.refresh();
     } catch (error) {
-      const message =
-        error instanceof ApiClientError
-          ? error.message
-          : "Something went wrong. Please try again.";
-      setFormError(message);
-      if (error instanceof ApiClientError && error.fieldErrors) {
-        for (const [field, messages] of Object.entries(error.fieldErrors)) {
-          if ((field === "email" || field === "password") && messages[0]) {
-            setError(field, { type: "server", message: messages[0] });
-          }
-        }
+      setFormError(apiErrorMessage(error));
+      for (const [field, message] of serverFieldErrors(
+        error,
+        loginSchema.keyof().options,
+      )) {
+        setError(field, { type: "server", message });
       }
     }
   });

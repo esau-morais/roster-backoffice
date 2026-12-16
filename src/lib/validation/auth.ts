@@ -49,9 +49,7 @@ export const loginSchema = z.object({
 });
 
 export type RegisterFormValues = z.input<typeof registerSchema>;
-export type RegisterPayload = z.output<typeof registerSchema>;
 export type LoginFormValues = z.input<typeof loginSchema>;
-export type LoginPayload = z.output<typeof loginSchema>;
 
 export type PasswordScore = 0 | 1 | 2 | 3;
 

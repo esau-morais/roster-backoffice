@@ -4,7 +4,6 @@ import { Menu } from "@base-ui/react/menu";
 import { Check, Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "@/components/providers/theme-provider";
 import { isTheme, type Theme } from "@/lib/theme";
-import { cn } from "@/lib/utils";
 import { Button } from "./button";
 
 const OPTIONS: Array<{ value: Theme; label: string; icon: typeof Sun }> = [
@@ -13,7 +12,7 @@ const OPTIONS: Array<{ value: Theme; label: string; icon: typeof Sun }> = [
   { value: "system", label: "System", icon: Monitor },
 ];
 
-export function ThemeMenu({ className }: { className?: string }) {
+export function ThemeMenu() {
   const { theme, resolvedTheme, setTheme } = useTheme();
   const ActiveIcon = theme === "dark" ? Moon : theme === "light" ? Sun : Monitor;
 
@@ -24,7 +23,7 @@ export function ThemeMenu({ className }: { className?: string }) {
           <Button
             variant="ghost"
             size="icon"
-            className={cn("text-ink-soft", className)}
+            className="text-ink-soft"
             aria-label={`Appearance: ${theme}`}
             title="Change theme"
           />
