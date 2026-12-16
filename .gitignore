@@ -56,3 +56,4 @@ next-env.d.ts
 .dev.vars
 .open-next/
 .wrangler/
+/.claude/worktrees/
