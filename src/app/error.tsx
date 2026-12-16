@@ -35,9 +35,8 @@ export default function ErrorPage({
           <RotateCcw aria-hidden="true" className="size-4" />
           Try again
         </Button>
-        <Button asChild variant="secondary" size="lg">
-          {/* Hard navigation is intentional: the error boundary may wrap a broken router state. */}
-          <a href="/dashboard">Go to dashboard</a>
+        <Button render={<a href="/dashboard" />} variant="secondary" size="lg">
+          Go to dashboard
         </Button>
       </div>
     </main>

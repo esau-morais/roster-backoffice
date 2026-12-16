@@ -36,7 +36,7 @@ export default defineConfig({
     {
       command: "node tests/e2e/mock-reqres.mjs",
       url: `http://127.0.0.1:${MOCK_REQRES_PORT}/__health`,
-      reuseExistingServer: !isCI,
+      reuseExistingServer: false,
       timeout: 30_000,
       env: {
         MOCK_REQRES_PORT: String(MOCK_REQRES_PORT),
@@ -46,7 +46,7 @@ export default defineConfig({
     {
       command: "bun run start",
       url: `${baseURL}/api/health`,
-      reuseExistingServer: !isCI,
+      reuseExistingServer: false,
       timeout: 120_000,
       env: {
         NODE_ENV: "production",

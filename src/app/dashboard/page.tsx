@@ -11,7 +11,11 @@ export const metadata: Metadata = {
   title: "Dashboard",
 };
 
-const NEXT_UP = ["Six users per page", "Create, edit & remove", "Survives every theme"];
+const NEXT_UP = [
+  "Six users per page",
+  "Create, edit & remove",
+  "Light, dark & system themes",
+];
 
 /** Protected landing page. The full directory replaces this overview next. */
 export default async function DashboardPage() {
@@ -60,8 +64,8 @@ export default async function DashboardPage() {
           <p className="text-ink-soft mt-4 text-base leading-7">
             You&apos;re signed in as{" "}
             <span className="text-foreground font-medium">{session.email}</span>. Your
-            session lives in an httpOnly cookie, and directory requests carry your
-            ReqRes token from the server only.
+            session lives in a signed, httpOnly cookie. The ReqRes token stays out of
+            client JavaScript and API responses.
           </p>
         </div>
 
@@ -77,8 +81,8 @@ export default async function DashboardPage() {
             </div>
             <p className="text-ink-soft mt-2 max-w-lg text-sm leading-6">
               The foundation is in place: session handling, route protection, theme
-              persistence, and the ReqRes service layer. The full directory — six per
-              page, with create, edit, and remove — plugs in here next.
+              persistence, and the ReqRes service layer. The full directory, six per
+              page with create, edit, and remove, plugs in here next.
             </p>
             <ul className="mt-6 grid gap-3 sm:grid-cols-3">
               {NEXT_UP.map((item) => (

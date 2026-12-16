@@ -1,5 +1,5 @@
+import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Slot } from "radix-ui";
 import type { ComponentPropsWithRef } from "react";
 import { cn } from "@/lib/utils";
 import { Spinner } from "./spinner";
@@ -35,7 +35,8 @@ export const buttonVariants = cva(
 
 export interface ButtonProps
   extends ComponentPropsWithRef<"button">, VariantProps<typeof buttonVariants> {
-  asChild?: boolean;
+  /** Renders the button styles on another element, such as a link, via Base UI composition. */
+  render?: useRender.RenderProp;
   loading?: boolean;
 }
 
@@ -43,7 +44,7 @@ export function Button({
   className,
   variant,
   size,
-  asChild = false,
+  render,
   loading = false,
   disabled,
   type,
@@ -51,23 +52,21 @@ export function Button({
   ...props
 }: ButtonProps) {
   const classes = cn(buttonVariants({ variant, size }), className);
-  if (asChild) {
-    return (
-      <Slot.Root className={classes} {...props}>
-        {children}
-      </Slot.Root>
-    );
-  }
-  return (
-    <button
-      type={type ?? "button"}
-      className={classes}
-      disabled={disabled || loading}
-      aria-busy={loading || undefined}
-      {...props}
-    >
-      {loading ? <Spinner className="size-4" /> : null}
-      {children}
-    </button>
-  );
+  return useRender({
+    render,
+    defaultTagName: "button",
+    props: {
+      type: render ? undefined : (type ?? "button"),
+      className: classes,
+      disabled: render ? undefined : disabled || loading,
+      "aria-busy": loading || undefined,
+      ...props,
+      children: (
+        <>
+          {loading ? <Spinner className="size-4" /> : null}
+          {children}
+        </>
+      ),
+    },
+  });
 }
