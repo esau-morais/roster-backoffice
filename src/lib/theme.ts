@@ -22,4 +22,13 @@ export function applyResolvedTheme(
   root.dataset.theme = resolved;
 }
 
-export const THEME_INIT_SCRIPT = `(function(){try{var k="${THEME_STORAGE_KEY}";var raw=localStorage.getItem(k);var theme=raw==="light"||raw==="dark"||raw==="system"?raw:"system";var dark=theme==="dark"||(theme==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);var el=document.documentElement;el.classList.toggle("dark",dark);el.style.colorScheme=dark?"dark":"light";el.dataset.theme=dark?"dark":"light";}catch(e){}})();`;
+export function applyTheme(
+  theme: Theme,
+  resolved: ResolvedTheme,
+  doc: Document = document,
+): void {
+  applyResolvedTheme(resolved, doc);
+  doc.documentElement.dataset.themePreference = theme;
+}
+
+export const THEME_INIT_SCRIPT = `(function(){try{var k="${THEME_STORAGE_KEY}";var raw=localStorage.getItem(k);var theme=raw==="light"||raw==="dark"||raw==="system"?raw:"system";var dark=theme==="dark"||(theme==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);var el=document.documentElement;el.classList.toggle("dark",dark);el.style.colorScheme=dark?"dark":"light";el.dataset.theme=dark?"dark":"light";el.dataset.themePreference=theme;}catch(e){}})();`;

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   applyResolvedTheme,
+  applyTheme,
   isTheme,
   resolveTheme,
   THEME_INIT_SCRIPT,
@@ -31,6 +32,15 @@ describe("theme helpers", () => {
     expect(resolveTheme("light", true)).toBe("light");
   });
 
+  it("records the stored preference next to the resolved theme", () => {
+    applyTheme("system", "dark");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(document.documentElement.dataset.themePreference).toBe("system");
+
+    applyTheme("light", "light");
+    expect(document.documentElement.dataset.themePreference).toBe("light");
+  });
+
   it("applies the resolved theme to the document", () => {
     applyResolvedTheme("dark");
     expect(document.documentElement.classList.contains("dark")).toBe(true);
@@ -51,6 +61,7 @@ describe("theme helpers", () => {
     new Function(THEME_INIT_SCRIPT)();
     expect(document.documentElement.classList.contains("dark")).toBe(true);
     expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(document.documentElement.dataset.themePreference).toBe("dark");
 
     localStorage.setItem(THEME_STORAGE_KEY, "light");
     new Function(THEME_INIT_SCRIPT)();

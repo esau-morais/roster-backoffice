@@ -5,23 +5,24 @@ import { cn } from "@/lib/utils";
 import { Spinner } from "./spinner";
 
 const buttonVariants = cva(
-  "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-[background-color,border-color,color,box-shadow,translate,opacity] duration-200 ease-snap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-55 active:translate-y-px [&_svg]:shrink-0",
+  "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-[12px] text-sm font-medium transition-[background-color,border-color,color,box-shadow,translate,opacity] duration-200 ease-snap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-55 active:translate-y-px [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         primary:
-          "bg-primary text-primary-foreground shadow-[0_1px_2px_rgba(16,17,18,0.12),inset_0_1px_0_rgba(255,255,255,0.14)] hover:bg-primary-hover dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]",
+          "bg-primary bg-linear-to-b from-white/10 to-transparent to-60% text-primary-foreground shadow-button-primary hover:bg-primary-hover hover:shadow-button-primary-hover",
         secondary:
-          "border border-border bg-background text-foreground shadow-[0_1px_2px_rgba(16,17,18,0.04)] hover:border-border-strong hover:bg-surface",
+          "bg-background text-foreground shadow-button-secondary hover:bg-surface hover:shadow-button-secondary-hover",
         ghost: "text-ink-soft hover:bg-surface-strong hover:text-foreground",
-        danger: "bg-danger text-background hover:bg-danger-hover",
+        danger:
+          "bg-danger bg-linear-to-b from-white/10 to-transparent to-60% text-background shadow-button-danger hover:bg-danger-hover hover:shadow-button-danger-hover",
       },
       size: {
-        sm: "h-8 rounded-lg px-3 text-[13px]",
+        sm: "h-8 rounded-[10px] px-3 text-[13px]",
         md: "h-10 px-4",
         lg: "h-11 px-5 text-[15px]",
         icon: "size-9",
-        "icon-sm": "size-8 rounded-lg",
+        "icon-sm": "size-8 rounded-[10px]",
       },
     },
     defaultVariants: {

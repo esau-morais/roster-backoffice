@@ -10,7 +10,7 @@ export function Input({
     <input
       type={type}
       className={cn(
-        "border-border bg-background text-foreground placeholder:text-ink-muted hover:border-border-strong focus:border-accent focus:ring-accent/18 disabled:bg-surface aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:ring-danger/15 ease-snap flex h-11 w-full rounded-lg border px-3.5 text-sm shadow-[0_1px_2px_rgba(16,17,18,0.04)] transition-[border-color,box-shadow,background-color] duration-200 outline-none focus:ring-[3px] disabled:cursor-not-allowed disabled:opacity-65",
+        "border-input bg-background text-foreground placeholder:text-ink-muted hover:border-ink-faint focus:border-accent focus:ring-accent/18 disabled:bg-surface aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:ring-danger/15 ease-snap shadow-control flex h-11 w-full rounded-lg border px-3.5 text-sm transition-[border-color,box-shadow,background-color] duration-200 outline-none focus:ring-[3px] disabled:cursor-not-allowed disabled:opacity-65 [@media(max-height:860px)]:h-10",
         className,
       )}
       {...props}

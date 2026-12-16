@@ -8,7 +8,7 @@ export function Logo() {
         fill="none"
       >
         <rect width="28" height="28" rx="8" className="fill-foreground" />
-        <circle cx="8.6" cy="9.2" r="1.7" fill="#5b9dff" />
+        <circle cx="8.6" cy="9.2" r="1.7" fill="#2fae7a" />
         <rect
           x="12.2"
           y="8.2"

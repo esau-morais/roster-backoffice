@@ -10,12 +10,12 @@ const SIZES = {
 } as const;
 
 const TINTS = [
-  "bg-[#e8f1ff] text-[#0a4fc4] dark:bg-[#13233d] dark:text-[#a5c8ff]",
-  "bg-[#eaf7ef] text-[#0b6b3a] dark:bg-[#0d2a1e] dark:text-[#6ee7a8]",
-  "bg-[#fff2e0] text-[#9a4a06] dark:bg-[#2e1f0b] dark:text-[#f7c27a]",
-  "bg-[#f3ecff] text-[#5b2ea6] dark:bg-[#231a3a] dark:text-[#c9b0ff]",
-  "bg-[#fdecef] text-[#a02445] dark:bg-[#33141d] dark:text-[#ffa3b8]",
-  "bg-[#e7f6f8] text-[#0b6470] dark:bg-[#0c2529] dark:text-[#7fd8e6]",
+  "bg-avatar-1 text-avatar-1-foreground",
+  "bg-avatar-2 text-avatar-2-foreground",
+  "bg-avatar-3 text-avatar-3-foreground",
+  "bg-avatar-4 text-avatar-4-foreground",
+  "bg-avatar-5 text-avatar-5-foreground",
+  "bg-avatar-6 text-avatar-6-foreground",
 ] as const;
 
 interface UserAvatarProps {

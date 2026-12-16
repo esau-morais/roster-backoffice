@@ -412,3 +412,71 @@ test.describe("security and quality gates", () => {
     ).toEqual([]);
   });
 });
+
+test.describe("desktop viewport fit", () => {
+  test.skip(({ isMobile }) => isMobile, "desktop only");
+
+  const viewports = [
+    { width: 1440, height: 900 },
+    { width: 1366, height: 768 },
+  ];
+  const themes = ["light", "dark"] as const;
+  const screens = [
+    { path: "/sign-up", submit: "Create account" },
+    { path: "/sign-in", submit: "Sign in" },
+  ];
+
+  for (const viewport of viewports) {
+    for (const theme of themes) {
+      for (const screen of screens) {
+        test(`${screen.path} fits ${viewport.width}x${viewport.height} in ${theme} mode`, async ({
+          page,
+        }) => {
+          await page.setViewportSize(viewport);
+          await page.addInitScript((value) => {
+            localStorage.setItem("roster-theme", value);
+          }, theme);
+          await page.emulateMedia({ reducedMotion: "reduce" });
+          await page.goto(screen.path);
+
+          const submit = page.getByRole("button", { name: screen.submit, exact: true });
+          await expect(submit).toBeVisible();
+
+          const metrics = await page.evaluate(() => ({
+            scrollHeight: document.scrollingElement?.scrollHeight ?? 0,
+            innerHeight: window.innerHeight,
+          }));
+          expect(metrics.scrollHeight).toBeLessThanOrEqual(metrics.innerHeight);
+
+          const box = await submit.boundingBox();
+          expect(box).not.toBeNull();
+          expect(box!.y).toBeGreaterThanOrEqual(0);
+          expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height);
+
+          const panel = page.locator("aside");
+          const overflow = await panel.evaluate((element) => ({
+            scrollHeight: element.scrollHeight,
+            clientHeight: element.clientHeight,
+          }));
+          expect(overflow.scrollHeight).toBeLessThanOrEqual(overflow.clientHeight);
+        });
+      }
+    }
+  }
+});
+
+test("the theme trigger shows the stored preference icon before any client script runs", async ({
+  page,
+}) => {
+  await page.route(/\/_next\/static\/.*\.js(\?.*)?$/, (route) => route.abort());
+  await page.addInitScript(() => {
+    localStorage.setItem("roster-theme", "dark");
+  });
+  await page.goto("/sign-in", { waitUntil: "domcontentloaded" });
+
+  const trigger = page.getByTitle("Change theme");
+  await expect(trigger.locator("svg.lucide-moon")).toBeVisible();
+  await expect(trigger.locator("svg.lucide-monitor")).toBeHidden();
+  await expect(trigger.locator("svg.lucide-sun")).toBeHidden();
+  await expect(page.locator("html")).toHaveAttribute("data-theme-preference", "dark");
+});

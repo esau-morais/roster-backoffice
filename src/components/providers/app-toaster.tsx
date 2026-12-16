@@ -13,7 +13,7 @@ export function AppToaster() {
       toastOptions={{
         classNames: {
           toast:
-            "!rounded-xl !border !border-border !bg-background !font-sans !text-[13px] !text-foreground !shadow-[0_12px_32px_-8px_rgba(16,17,18,0.22),0_2px_6px_rgba(16,17,18,0.06)]",
+            "!rounded-xl !border !border-border !bg-background !font-sans !text-[13px] !text-foreground !shadow-popover",
           description: "!text-ink-muted",
           actionButton: "!bg-primary !text-primary-foreground",
           cancelButton: "!bg-surface-strong !text-foreground",
