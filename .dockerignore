@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+build
+coverage
+playwright-report
+test-results
+blob-report
+.git
+.github
+.env*
+!.env.example
+taste
+bench
+docs/screenshots
+*.md
+AGENTS.md
