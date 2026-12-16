@@ -58,19 +58,21 @@ describe("getSessionSecret", () => {
     expect(new TextDecoder().decode(first).length).toBeGreaterThanOrEqual(32);
   });
 
-  it("generates an ephemeral production key and warns once when unset", async () => {
-    vi.resetModules();
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const fresh = await import("@/lib/auth/session");
-    const first = fresh.getSessionSecret({ NODE_ENV: "production" });
-    const second = fresh.getSessionSecret({
-      NODE_ENV: "production",
-      SESSION_SECRET: "short",
-    });
-    expect(first).toHaveLength(48);
-    expect(second).toBe(first);
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn.mock.calls[0]?.[0]).toContain("SESSION_SECRET");
+  it("throws in production when the secret is missing or too short", () => {
+    expect(() => getSessionSecret({ NODE_ENV: "production" })).toThrow(
+      /SESSION_SECRET/,
+    );
+    expect(() =>
+      getSessionSecret({ NODE_ENV: "production", SESSION_SECRET: "short" }),
+    ).toThrow(/SESSION_SECRET/);
+    expect(() =>
+      getSessionSecret({ NODE_ENV: "production", SESSION_SECRET: "   " }),
+    ).toThrow(/SESSION_SECRET/);
+  });
+
+  it("accepts a valid secret in production", () => {
+    const secret = getSessionSecret({ NODE_ENV: "production", SESSION_SECRET: SECRET });
+    expect(new TextDecoder().decode(secret)).toBe(SECRET);
   });
 });
 
@@ -113,6 +115,19 @@ describe("session tokens", () => {
       createSessionToken(identity, { maxAgeSeconds: -60 }),
     );
     expect(await withSecret(SECRET, () => verifySessionToken(token))).toBeNull();
+  });
+
+  it("fails loudly instead of returning null when production has no secret", async () => {
+    const token = await withSecret(SECRET, () => createSessionToken(identity));
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("SESSION_SECRET", "");
+    try {
+      await expect(verifySessionToken(token)).rejects.toThrow(/SESSION_SECRET/);
+      await expect(createSessionToken(identity)).rejects.toThrow(/SESSION_SECRET/);
+      expect(await verifySessionToken(null)).toBeNull();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("rejects tokens signed with a different secret", async () => {

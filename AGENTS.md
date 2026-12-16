@@ -57,7 +57,7 @@ Roster is a public coding-challenge demo: a back-office user console built on Ne
 
 - The ReqRes token stays out of API responses and client JavaScript. It lives inside the signed session JWT in the httpOnly cookie. Signing does not encrypt it, so anyone holding the cookie can decode the token. `toPublicUser` strips it from responses.
 - The session cookie is `roster_session`: httpOnly, `SameSite=Lax`, HS256, 7 days. It is `Secure` only when the request came over HTTPS.
-- `SESSION_SECRET` must be at least 32 characters. In production a missing secret falls back to a per-process random key, so sessions die on restart.
+- `SESSION_SECRET` must be at least 32 characters. In production (`NODE_ENV=production`) a missing or short secret throws at request time, so login and session reads return 500. Development and tests fall back to a fixed local key.
 - `REQRES_FALLBACK` defaults to `true`. Then the service fakes success for known ReqRes demo limits and transport failures. Set it to `false` for strict mode, where upstream errors reach the user.
 
 ## Stack decisions that are easy to forget
@@ -89,6 +89,18 @@ Roster is a public coding-challenge demo: a back-office user console built on Ne
 3. Update the README or this file when behavior, commands or env vars change.
 4. Commit in small Conventional Commits (`feat(auth): ...`, `test(e2e): ...`).
 5. Open a PR, watch the four checks, merge when green.
+
+## Deploy to Cloudflare Workers
+
+Runs through `@opennextjs/cloudflare` (OpenNext adapter, 1.21+, needs Next 16.5.2 or later) on top of the same Next build. Docker, `build`, `start` and Playwright are untouched. `proxy.ts` runs as Node middleware, which the adapter marks experimental.
+
+- Commands: `bun run cf:build` (writes `.open-next/`), `bun run cf:preview` (build, then local workerd on port 8787), `bun run cf:deploy` (build, then deploy; CI does this, not people).
+- Config: `wrangler.jsonc` (`nodejs_compat`, observability logs and traces, non-secret `vars`) and `open-next.config.ts` (default config, no R2 cache, the app is fully dynamic). `main` and `assets` paths belong to the adapter, do not change them.
+- Secrets: `SESSION_SECRET` and `REQRES_API_KEY` never go in `wrangler.jsonc`. Locally they live in `.dev.vars` (gitignored, copy `.dev.vars.example`). `.dev.vars` entries override `vars` in preview. Deployed, `.github/workflows/deploy.yml` uploads them from the repo secrets of the same name with `--secrets-file`, which also works on the first deploy.
+- `SESSION_SECRET` rule: every isolate must see the same value. The app refuses to start signing without it in production, and the deploy smoke test sends a dummy session cookie to `/sign-up` so a missing secret fails the job.
+- Deploy: every push to `main` runs `deploy.yml`. It skips when `CLOUDFLARE_API_TOKEN` or `CLOUDFLARE_ACCOUNT_ID` is missing. After deploy it curls `/api/health` and `/sign-up` on the URL from wrangler's output, or `https://roster-backoffice.<CLOUDFLARE_WORKERS_SUBDOMAIN>.workers.dev`.
+- Local check on workerd: start `node tests/e2e/mock-reqres.mjs`, put `REQRES_API_BASE_URL=http://127.0.0.1:4010/api`, `REQRES_API_KEY=e2e-api-key`, `REQRES_FALLBACK=false` and a 32+ char `SESSION_SECRET` in `.dev.vars`, run `bun run cf:preview`, then `E2E_BASE_URL=http://127.0.0.1:8787 bunx playwright test`. `E2E_BASE_URL` skips Playwright's own webServers, so start the mock yourself. Use `--workers=2` on slow machines, workerd times out under 10 workers.
+- Gotchas: `process.env` is filled from `vars`, `.dev.vars` and secrets per request, so read it inside handlers, not at module load. `next/image` stays `unoptimized`, there is no Images binding. `wrangler deploy` replaces dashboard `vars` with the file's, so change vars in `wrangler.jsonc`. Wrangler prints a "use cf" banner, ignore it.
 
 ## Docs
 

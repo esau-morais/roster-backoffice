@@ -9,3 +9,5 @@ package-lock.json
 taste
 bench
 AGENTS.md
+.open-next
+.wrangler

@@ -15,9 +15,6 @@ const DEV_FALLBACK_SECRET =
 
 const encoder = new TextEncoder();
 
-let ephemeralSecret: Uint8Array | null = null;
-let warnedAboutEphemeralSecret = false;
-
 export function getSessionSecret(
   env: Partial<Record<string, string | undefined>> = process.env,
 ): Uint8Array {
@@ -26,16 +23,9 @@ export function getSessionSecret(
     return encoder.encode(configured);
   }
   if (env.NODE_ENV === "production") {
-    if (!ephemeralSecret) {
-      ephemeralSecret = crypto.getRandomValues(new Uint8Array(48));
-    }
-    if (!warnedAboutEphemeralSecret) {
-      warnedAboutEphemeralSecret = true;
-      console.warn(
-        "[auth] SESSION_SECRET is missing or shorter than 32 characters. Using an ephemeral signing key; sessions will not survive a server restart.",
-      );
-    }
-    return ephemeralSecret;
+    throw new Error(
+      `SESSION_SECRET must be set to at least ${MIN_SECRET_LENGTH} characters in production.`,
+    );
   }
   return encoder.encode(DEV_FALLBACK_SECRET);
 }
@@ -69,8 +59,9 @@ export async function verifySessionToken(
   token: string | null | undefined,
 ): Promise<SessionIdentity | null> {
   if (!token) return null;
+  const secret = getSessionSecret();
   try {
-    const { payload } = await jwtVerify(token, getSessionSecret(), {
+    const { payload } = await jwtVerify(token, secret, {
       algorithms: ["HS256"],
       issuer: SESSION_ISSUER,
       audience: SESSION_AUDIENCE,

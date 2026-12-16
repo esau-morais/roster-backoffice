@@ -2,7 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.E2E_PORT ?? 3000);
 const MOCK_REQRES_PORT = Number(process.env.E2E_MOCK_REQRES_PORT ?? 4010);
-const baseURL = `http://127.0.0.1:${PORT}`;
+const externalBaseURL = process.env.E2E_BASE_URL;
+const baseURL = externalBaseURL ?? `http://127.0.0.1:${PORT}`;
 const isCI = Boolean(process.env.CI);
 
 export default defineConfig({
@@ -32,31 +33,33 @@ export default defineConfig({
       use: { ...devices["Pixel 7"] },
     },
   ],
-  webServer: [
-    {
-      command: "node tests/e2e/mock-reqres.mjs",
-      url: `http://127.0.0.1:${MOCK_REQRES_PORT}/__health`,
-      reuseExistingServer: false,
-      timeout: 30_000,
-      env: {
-        MOCK_REQRES_PORT: String(MOCK_REQRES_PORT),
-        MOCK_REQRES_API_KEY: "e2e-api-key",
-      },
-    },
-    {
-      command: "bun run start",
-      url: `${baseURL}/api/health`,
-      reuseExistingServer: false,
-      timeout: 120_000,
-      env: {
-        NODE_ENV: "production",
-        PORT: String(PORT),
-        HOSTNAME: "127.0.0.1",
-        SESSION_SECRET: "e2e-session-secret-e2e-session-secret-0123456789",
-        REQRES_API_BASE_URL: `http://127.0.0.1:${MOCK_REQRES_PORT}/api`,
-        REQRES_API_KEY: "e2e-api-key",
-        REQRES_FALLBACK: "false",
-      },
-    },
-  ],
+  webServer: externalBaseURL
+    ? undefined
+    : [
+        {
+          command: "node tests/e2e/mock-reqres.mjs",
+          url: `http://127.0.0.1:${MOCK_REQRES_PORT}/__health`,
+          reuseExistingServer: false,
+          timeout: 30_000,
+          env: {
+            MOCK_REQRES_PORT: String(MOCK_REQRES_PORT),
+            MOCK_REQRES_API_KEY: "e2e-api-key",
+          },
+        },
+        {
+          command: "bun run start",
+          url: `${baseURL}/api/health`,
+          reuseExistingServer: false,
+          timeout: 120_000,
+          env: {
+            NODE_ENV: "production",
+            PORT: String(PORT),
+            HOSTNAME: "127.0.0.1",
+            SESSION_SECRET: "e2e-session-secret-e2e-session-secret-0123456789",
+            REQRES_API_BASE_URL: `http://127.0.0.1:${MOCK_REQRES_PORT}/api`,
+            REQRES_API_KEY: "e2e-api-key",
+            REQRES_FALLBACK: "false",
+          },
+        },
+      ],
 });
