@@ -1,16 +1,10 @@
 import { namesFromEmail } from "@/lib/utils";
+import type { UserInput } from "@/lib/validation/user";
 import { reqResRequest, upstreamErrorMessage, type ReqResResult } from "./client";
 import { getReqResConfig } from "./config";
 import { ReqResError, ReqResTransportError } from "./errors";
 import { REQRES_SEED_USERS } from "./seed";
-import type {
-  CreateUserInput,
-  DirectoryUser,
-  ReqResListResponse,
-  ReqResUser,
-  SessionIdentity,
-  UpdateUserInput,
-} from "./types";
+import type { DirectoryUser, SessionIdentity } from "./types";
 
 const MAX_DIRECTORY_PAGES = 50;
 
@@ -35,20 +29,7 @@ function tokenFrom(body: unknown): string | null {
     : null;
 }
 
-function asListResponse(body: unknown): ReqResListResponse | null {
-  const record = asRecord(body);
-  if (!record || !Array.isArray(record.data)) return null;
-  return {
-    page: typeof record.page === "number" ? record.page : 1,
-    per_page:
-      typeof record.per_page === "number" ? record.per_page : record.data.length,
-    total: typeof record.total === "number" ? record.total : record.data.length,
-    total_pages: typeof record.total_pages === "number" ? record.total_pages : 1,
-    data: record.data.filter((item): item is ReqResUser => asRecord(item) !== null),
-  };
-}
-
-function toDirectoryUser(user: ReqResUser): DirectoryUser {
+function toDirectoryUser(user: Record<string, unknown>): DirectoryUser {
   return {
     id: String(user.id),
     email: String(user.email ?? ""),
@@ -56,6 +37,20 @@ function toDirectoryUser(user: ReqResUser): DirectoryUser {
     lastName: String(user.last_name ?? ""),
     avatar:
       typeof user.avatar === "string" && user.avatar.length > 0 ? user.avatar : null,
+  };
+}
+
+function asUserPage(
+  body: unknown,
+): { totalPages: number; users: DirectoryUser[] } | null {
+  const record = asRecord(body);
+  if (!record || !Array.isArray(record.data)) return null;
+  return {
+    totalPages: typeof record.total_pages === "number" ? record.total_pages : 1,
+    users: record.data
+      .map(asRecord)
+      .filter((item) => item !== null)
+      .map(toDirectoryUser),
   };
 }
 
@@ -107,7 +102,7 @@ function writeRejected(operation: string, result: ReqResResult): ReqResError {
 
 function simulatedUser(
   id: string,
-  input: CreateUserInput,
+  input: UserInput,
   createdAt?: string,
 ): DirectoryUser {
   return {
@@ -228,13 +223,10 @@ export async function listAllUsers(token: string): Promise<DirectoryUser[]> {
   const config = getReqResConfig();
   try {
     const first = await reqResRequest("/users?page=1", { token });
-    const firstPage = first.ok ? asListResponse(first.body) : null;
+    const firstPage = first.ok ? asUserPage(first.body) : null;
     if (!firstPage) throw unexpected("list users", first);
 
-    const totalPages = Math.min(
-      Math.max(firstPage.total_pages, 1),
-      MAX_DIRECTORY_PAGES,
-    );
+    const totalPages = Math.min(Math.max(firstPage.totalPages, 1), MAX_DIRECTORY_PAGES);
     const remaining = await Promise.all(
       Array.from({ length: totalPages - 1 }, (_, index) =>
         reqResRequest(`/users?page=${index + 2}`, { token }),
@@ -243,15 +235,14 @@ export async function listAllUsers(token: string): Promise<DirectoryUser[]> {
 
     const pages = [firstPage];
     for (const [index, result] of remaining.entries()) {
-      const page = result.ok ? asListResponse(result.body) : null;
+      const page = result.ok ? asUserPage(result.body) : null;
       if (!page) throw unexpected(`list users page ${index + 2}`, result);
       pages.push(page);
     }
 
     const seen = new Map<string, DirectoryUser>();
     for (const page of pages) {
-      for (const raw of page.data) {
-        const user = toDirectoryUser(raw);
+      for (const user of page.users) {
         if (!seen.has(user.id)) seen.set(user.id, user);
       }
     }
@@ -271,7 +262,7 @@ export async function listAllUsers(token: string): Promise<DirectoryUser[]> {
 
 export async function createUser(
   token: string,
-  input: CreateUserInput,
+  input: UserInput,
 ): Promise<DirectoryUser> {
   const config = getReqResConfig();
   const payload = {
@@ -321,7 +312,7 @@ export async function createUser(
 export async function updateUser(
   token: string,
   id: string,
-  input: UpdateUserInput,
+  input: UserInput,
 ): Promise<DirectoryUser> {
   const config = getReqResConfig();
   const payload = {
