@@ -119,7 +119,7 @@ function DirectoryPreview() {
 
 export function BrandPanel() {
   return (
-    <aside className="border-border bg-surface relative hidden overflow-hidden border-l lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
+    <aside className="border-border bg-surface-strong dark:bg-surface relative hidden overflow-hidden rounded-[24px] border lg:sticky lg:top-3 lg:m-3 lg:flex lg:h-[calc(100dvh-1.5rem)] lg:flex-col lg:self-start">
       <div
         aria-hidden="true"
         className="bg-dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_25%_15%,black,transparent_72%)] opacity-70"
