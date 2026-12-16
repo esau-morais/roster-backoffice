@@ -123,3 +123,24 @@ jobs:
         run: |
           docker logs roster-ci || true
           docker rm --force roster-ci || true
+
+  cloudflare-build:
+    name: Cloudflare build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build Worker bundle
+        run: bun run cf:build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"

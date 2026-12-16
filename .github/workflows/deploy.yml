@@ -1,0 +1,126 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to Cloudflare Workers
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      WORKER_NAME: roster-backoffice
+    steps:
+      - name: Check Cloudflare credentials
+        id: gate
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set. Skipping deploy."
+          fi
+
+      - name: Checkout
+        if: steps.gate.outputs.enabled == 'true'
+        uses: actions/checkout@v7
+
+      - name: Set up Bun
+        if: steps.gate.outputs.enabled == 'true'
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Install dependencies
+        if: steps.gate.outputs.enabled == 'true'
+        run: bun install --frozen-lockfile
+
+      - name: Build Worker bundle
+        if: steps.gate.outputs.enabled == 'true'
+        run: bun run cf:build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+
+      - name: Write secrets file
+        if: steps.gate.outputs.enabled == 'true'
+        env:
+          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+          REQRES_API_KEY: ${{ secrets.REQRES_API_KEY }}
+        run: |
+          umask 077
+          jq -n '{SESSION_SECRET: env.SESSION_SECRET, REQRES_API_KEY: env.REQRES_API_KEY} | with_entries(select(.value != null and .value != ""))' > "$RUNNER_TEMP/worker-secrets.json"
+          if ! jq -e 'has("SESSION_SECRET")' "$RUNNER_TEMP/worker-secrets.json" > /dev/null; then
+            echo "::warning::SESSION_SECRET repo secret is empty. The Worker will return 500 on auth routes unless it already has one."
+          fi
+
+      - name: Deploy
+        if: steps.gate.outputs.enabled == 'true'
+        run: bunx opennextjs-cloudflare deploy -- --secrets-file "$RUNNER_TEMP/worker-secrets.json"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.ndjson
+          WRANGLER_SEND_METRICS: "false"
+
+      - name: Remove secrets file
+        if: always() && steps.gate.outputs.enabled == 'true'
+        run: rm -f "$RUNNER_TEMP/worker-secrets.json"
+
+      - name: Smoke test deployment
+        if: steps.gate.outputs.enabled == 'true'
+        env:
+          WORKERS_SUBDOMAIN: ${{ vars.CLOUDFLARE_WORKERS_SUBDOMAIN }}
+        run: |
+          url=""
+          if [ -f "$RUNNER_TEMP/wrangler-output.ndjson" ]; then
+            url="$(jq -r 'select(.type == "deploy") | .targets[]? | select(startswith("https://"))' "$RUNNER_TEMP/wrangler-output.ndjson" | head -n 1)"
+          fi
+          if [ -z "$url" ] && [ -n "$WORKERS_SUBDOMAIN" ]; then
+            url="https://${WORKER_NAME}.${WORKERS_SUBDOMAIN}.workers.dev"
+          fi
+          if [ -z "$url" ]; then
+            echo "::notice::No deployed URL found and CLOUDFLARE_WORKERS_SUBDOMAIN is not set. Skipping smoke test."
+            exit 0
+          fi
+          url="${url%/}"
+          echo "Smoke testing $url"
+
+          check() {
+            local path="$1" cookie="$2" status
+            status="$(curl --silent --show-error --output /dev/null --dump-header "$RUNNER_TEMP/headers.txt" --write-out '%{http_code}' --max-time 20 ${cookie:+--cookie "$cookie"} "$url$path" || true)"
+            [ "$status" = "200" ] || { echo "$path returned $status"; return 1; }
+          }
+
+          attempt=1
+          until check /api/health ""; do
+            if [ "$attempt" -ge 12 ]; then
+              echo "::error::/api/health did not return 200"
+              exit 1
+            fi
+            attempt=$((attempt + 1))
+            sleep 5
+          done
+          echo "/api/health returned 200"
+
+          if ! check /sign-up "roster_session=smoke"; then
+            echo "::error::/sign-up did not return 200. Check that SESSION_SECRET is set on the Worker."
+            exit 1
+          fi
+          if ! grep -qi '^content-security-policy:.*nonce-' "$RUNNER_TEMP/headers.txt"; then
+            echo "::error::/sign-up response has no nonce-based content-security-policy header"
+            exit 1
+          fi
+          echo "/sign-up returned 200 with a CSP nonce"
