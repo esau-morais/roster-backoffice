@@ -95,7 +95,7 @@ test("creates a user, lists it first and discards it on reload", async ({ page }
   await expect(rows(page).first()).toContainText("Ada Lovelace");
   await expect(rows(page).first()).toContainText("New");
   await expect(directory(page)).toContainText("13 users");
-  await expect(directory(page)).toContainText("1 local change.");
+  await expect(directory(page)).toContainText("1 unsaved change.");
 
   const log = await mockRequests(page.request);
   const created = log.find(
@@ -181,11 +181,19 @@ test("removes a user after confirmation and refills the page", async ({ page }) 
   ).toBe(true);
 });
 
-test("does not let the admin remove their own account", async ({ page }) => {
+test("does not let the admin remove their own account and says why", async ({
+  page,
+}) => {
   await page.goto("/dashboard");
+  const self = page.getByRole("button", { name: "You can't remove your own account" });
+  await expect(self).toHaveAttribute("aria-disabled", "true");
+
+  await self.click({ force: true });
+
   await expect(
-    page.getByRole("button", { name: "You can't remove your own account" }),
-  ).toBeDisabled();
+    page.getByText("You can't remove your own account", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
 });
 
 test("searches by name or email and restores the list when cleared", async ({

@@ -171,7 +171,7 @@ test.describe("sign-up", () => {
     await expect(
       page.getByRole("form", { name: "Create your account" }).getByRole("alert"),
     ).toContainText(
-      "We couldn't create an account with those details. The public ReqRes demo only accepts its seed emails.",
+      "We couldn't create an account with that email. Use the demo account to try Roster.",
     );
     await expect(page).toHaveURL(/\/sign-up$/);
     const cookies = await page.context().cookies();

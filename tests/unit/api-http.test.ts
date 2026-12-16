@@ -121,7 +121,7 @@ describe("readJsonBody", () => {
       ok: false,
       status: 400,
       code: "invalid_json",
-      message: "Request body must be valid JSON.",
+      message: "We couldn't read that request. Reload the page and try again.",
     });
     await expect(readJsonBody(postRequest("{not json"))).resolves.toMatchObject({
       ok: false,

@@ -73,7 +73,7 @@ function unexpected(operation: string, result: ReqResResult): ReqResError {
   return new ReqResError({
     code: "upstream_error",
     status: 502,
-    message: "The user service returned an unexpected response. Please try again.",
+    message: "We couldn't complete that. Please try again in a moment.",
     upstreamStatus: result.status,
     upstreamError: upstreamErrorMessage(result.body),
   });
@@ -84,7 +84,7 @@ function transportFailure(operation: string, error: unknown): ReqResError {
   return new ReqResError({
     code: "upstream_unavailable",
     status: 503,
-    message: "We couldn't reach the user service. Check your connection and try again.",
+    message: "We couldn't reach the server. Check your connection and try again.",
   });
 }
 
@@ -93,8 +93,7 @@ function writeRejected(operation: string, result: ReqResResult): ReqResError {
   return new ReqResError({
     code: "upstream_rejected",
     status: 502,
-    message:
-      "The user service rejected this change. Writes on the ReqRes demo API need REQRES_API_KEY to be configured, or REQRES_FALLBACK enabled.",
+    message: "We couldn't save that change. Please try again later.",
     upstreamStatus: result.status,
     upstreamError: upstreamErrorMessage(result.body),
   });
@@ -157,7 +156,7 @@ export async function registerUser(input: RegisterUserInput): Promise<SessionIde
         code: "registration_rejected",
         status: 400,
         message:
-          "We couldn't create an account with those details. The public ReqRes demo only accepts its seed emails.",
+          "We couldn't create an account with that email. Use the demo account to try Roster.",
         upstreamStatus: result.status,
         upstreamError: upstreamErrorMessage(result.body),
       });
@@ -345,7 +344,7 @@ export async function updateUser(
       throw new ReqResError({
         code: "not_found",
         status: 404,
-        message: "That user no longer exists in the directory.",
+        message: "That user is no longer in the list. Reload the page and try again.",
         upstreamStatus: 404,
         upstreamError: upstreamErrorMessage(result.body),
       });
@@ -385,7 +384,7 @@ export async function deleteUser(token: string, id: string): Promise<void> {
       throw new ReqResError({
         code: "not_found",
         status: 404,
-        message: "That user no longer exists in the directory.",
+        message: "That user is no longer in the list. Reload the page and try again.",
         upstreamStatus: 404,
         upstreamError: upstreamErrorMessage(result.body),
       });

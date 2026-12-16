@@ -27,8 +27,8 @@ export default function ErrorPage({
         This page hit a snag.
       </h1>
       <p className="text-ink-soft mt-3 max-w-md text-[15px] leading-6">
-        An unexpected error interrupted the render. Your session is untouched — try
-        again, or head back to the dashboard.
+        Something went wrong on our end. You&apos;re still signed in. Try again, or go
+        back to the dashboard.
       </p>
       <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
         <Button onClick={reset} size="lg">

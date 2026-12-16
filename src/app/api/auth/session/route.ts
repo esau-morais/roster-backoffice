@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
     request.cookies.get(SESSION_COOKIE_NAME)?.value,
   );
   if (!session) {
-    return jsonError(401, "unauthenticated", "No active session.");
+    return jsonError(401, "unauthenticated", "You're not signed in.");
   }
   return jsonOk(
     { authenticated: true, user: toPublicUser(session) },

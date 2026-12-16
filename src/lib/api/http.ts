@@ -64,7 +64,7 @@ export async function readJsonBody(request: Request): Promise<BodyReadResult> {
       ok: false,
       status: 413,
       code: "payload_too_large",
-      message: "Request body is too large.",
+      message: "That request was too large. Try again with less text.",
     };
   }
 
@@ -76,7 +76,7 @@ export async function readJsonBody(request: Request): Promise<BodyReadResult> {
       ok: false,
       status: 400,
       code: "invalid_json",
-      message: "Request body could not be read as JSON.",
+      message: "We couldn't read that request. Reload the page and try again.",
     };
   }
 
@@ -85,7 +85,7 @@ export async function readJsonBody(request: Request): Promise<BodyReadResult> {
       ok: false,
       status: 413,
       code: "payload_too_large",
-      message: "Request body is too large.",
+      message: "That request was too large. Try again with less text.",
     };
   }
   if (!raw.trim()) {
@@ -93,7 +93,7 @@ export async function readJsonBody(request: Request): Promise<BodyReadResult> {
       ok: false,
       status: 400,
       code: "invalid_json",
-      message: "Request body must be valid JSON.",
+      message: "We couldn't read that request. Reload the page and try again.",
     };
   }
   try {
@@ -103,7 +103,7 @@ export async function readJsonBody(request: Request): Promise<BodyReadResult> {
       ok: false,
       status: 400,
       code: "invalid_json",
-      message: "Request body must be valid JSON.",
+      message: "We couldn't read that request. Reload the page and try again.",
     };
   }
 }
@@ -143,7 +143,7 @@ export async function sessionFromRequest(
     response: jsonError(
       401,
       "unauthenticated",
-      "Your session has ended. Sign in again.",
+      "You've been signed out. Sign in again.",
     ),
   };
 }

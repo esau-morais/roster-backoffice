@@ -152,7 +152,7 @@ export function UserDirectory({ initialUsers, currentUserEmail }: UserDirectoryP
     setRemovedCount(0);
     await queryClient.resetQueries({ queryKey: USERS_QUERY_KEY });
     toast.success("Changes discarded", {
-      description: "The directory matches ReqRes again.",
+      description: "The list is back to how it was.",
     });
   };
 
@@ -216,9 +216,9 @@ export function UserDirectory({ initialUsers, currentUserEmail }: UserDirectoryP
         <div className="border-border bg-accent-soft text-accent-soft-foreground flex flex-col gap-2 border-b px-4 py-3 text-[13px] leading-5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <p>
             <span className="font-semibold">
-              {changedCount} local {pluralize(changedCount, "change")}.
+              {changedCount} unsaved {pluralize(changedCount, "change")}.
             </span>{" "}
-            ReqRes doesn&apos;t store writes, so reloading the page discards them.
+            This is a demo, so changes reset when you reload the page.
           </p>
           <Button
             variant="ghost"

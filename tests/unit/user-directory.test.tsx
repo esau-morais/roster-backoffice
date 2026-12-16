@@ -221,7 +221,7 @@ describe("UserDirectory", () => {
     expect(listedNames()[0]).toBe("Ada Lovelace");
     const firstRow = screen.getAllByRole("row")[1];
     expect(within(firstRow).getByText("New")).toBeInTheDocument();
-    expect(screen.getByText(/1 local change\./)).toBeInTheDocument();
+    expect(screen.getByText(/1 unsaved change\./)).toBeInTheDocument();
     expect(screen.getByText(/Showing/)).toHaveTextContent("Showing 1–6 of 13");
   });
 
@@ -290,13 +290,13 @@ describe("UserDirectory", () => {
       "First7 Last7",
     ]);
     expect(screen.getByText(/Showing/)).toHaveTextContent("Showing 1–6 of 11");
-    expect(screen.getByText(/1 local change\./)).toBeInTheDocument();
+    expect(screen.getByText(/1 unsaved change\./)).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Discard changes" }));
 
     await waitFor(() => expect(listedNames()).toContain("First3 Last3"));
     expect(screen.getByText(/Showing/)).toHaveTextContent("Showing 1–6 of 12");
-    expect(screen.queryByText(/local change/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/unsaved change/)).not.toBeInTheDocument();
     expect(sentRequests().map(({ method, url }) => `${method} ${url}`)).toContain(
       "GET /api/users",
     );
@@ -324,16 +324,23 @@ describe("UserDirectory", () => {
     await dialogClosed("alertdialog");
 
     expect(listedNames()).toContain("First3 Last3");
-    expect(screen.queryByText(/local change/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/unsaved change/)).not.toBeInTheDocument();
   });
 
-  it("disables removing the signed-in user whatever the email casing", () => {
+  it("explains why the signed-in user cannot be removed and never opens the dialog", async () => {
+    const user = userEvent.setup();
     renderDirectory();
 
-    expect(
-      screen.getByRole("button", { name: "You can't remove your own account" }),
-    ).toBeDisabled();
+    const self = screen.getByRole("button", {
+      name: "You can't remove your own account",
+    });
+    expect(self).toHaveAttribute("aria-disabled", "true");
     expect(screen.getByRole("button", { name: "Remove First1 Last1" })).toBeEnabled();
+
+    await user.click(self);
+
+    expect(await screen.findByText("You can't remove your own account")).toBeVisible();
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
   it("shows the load error without initial users and recovers on Try again", async () => {

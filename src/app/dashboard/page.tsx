@@ -39,7 +39,7 @@ export default async function DashboardPage() {
               Hello {session.firstName}
             </h1>
             <p className="text-ink-soft mt-3 text-base leading-7 text-pretty">
-              Add, edit and remove the people in your workspace.
+              Add, edit and remove the users in your workspace.
             </p>
           </div>
           <Suspense fallback={<DirectorySkeleton />}>

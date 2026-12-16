@@ -4,10 +4,15 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
-import { DemoCredentials } from "@/components/auth/demo-credentials";
+import {
+  DEMO_EMAIL,
+  DEMO_PASSWORD,
+  DemoCredentials,
+} from "@/components/auth/demo-credentials";
+import { focusSubmit, pulseSubmit } from "@/components/auth/submit-focus";
 import { FieldError } from "@/components/auth/field-error";
 import { FormErrorBanner } from "@/components/auth/form-error-banner";
 import { PasswordInput } from "@/components/auth/password-input";
@@ -93,17 +98,31 @@ export function SignUpForm() {
     }
   });
 
+  const submitRef = useRef<HTMLButtonElement>(null);
+  const [firstName, lastName, email] = useWatch({
+    control,
+    name: ["firstName", "lastName", "email"],
+  });
+  const demoNames = namesFromEmail(DEMO_EMAIL);
+  const demoFilled =
+    firstName === demoNames.firstName &&
+    lastName === demoNames.lastName &&
+    email === DEMO_EMAIL &&
+    password === DEMO_PASSWORD &&
+    confirmPassword === DEMO_PASSWORD;
+
   const fillDemoCredentials = () => {
-    const email = "eve.holt@reqres.in";
-    const { firstName, lastName } = namesFromEmail(email);
-    setFormError(null);
-    reset({
-      firstName,
-      lastName,
-      email,
-      password: "cityslicka",
-      confirmPassword: "cityslicka",
-    });
+    if (!demoFilled) {
+      setFormError(null);
+      reset({
+        ...demoNames,
+        email: DEMO_EMAIL,
+        password: DEMO_PASSWORD,
+        confirmPassword: DEMO_PASSWORD,
+      });
+    }
+    focusSubmit(submitRef.current);
+    if (demoFilled) pulseSubmit(submitRef.current);
   };
 
   return (
@@ -120,7 +139,11 @@ export function SignUpForm() {
       </p>
 
       <div className="mt-7 [@media(max-height:860px)]:mt-4">
-        <DemoCredentials onClick={fillDemoCredentials} />
+        <DemoCredentials
+          filled={demoFilled}
+          nextStep="Press Create account to continue."
+          onClick={fillDemoCredentials}
+        />
       </div>
 
       <form
@@ -249,6 +272,7 @@ export function SignUpForm() {
         </div>
 
         <Button
+          ref={submitRef}
           type="submit"
           size="lg"
           className="mt-1 w-full [@media(max-height:860px)]:mt-0"

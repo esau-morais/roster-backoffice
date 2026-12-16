@@ -18,7 +18,7 @@ export async function PUT(
   if (!session.ok) return session.response;
 
   const id = userIdSchema.safeParse((await context.params).id);
-  if (!id.success) return jsonError(400, "invalid_id", "User id is not valid.");
+  if (!id.success) return jsonError(400, "invalid_id", "We couldn't find that user.");
 
   const input = await parseJsonBody(request, userInputSchema);
   if (!input.ok) return input.response;
@@ -39,7 +39,7 @@ export async function DELETE(
   if (!session.ok) return session.response;
 
   const id = userIdSchema.safeParse((await context.params).id);
-  if (!id.success) return jsonError(400, "invalid_id", "User id is not valid.");
+  if (!id.success) return jsonError(400, "invalid_id", "We couldn't find that user.");
 
   try {
     await deleteUser(session.value.reqresToken, id.data);
