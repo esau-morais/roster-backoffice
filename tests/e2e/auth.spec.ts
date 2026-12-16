@@ -371,6 +371,8 @@ test.describe("security and quality gates", () => {
   });
 
   test("auth screens pass automated accessibility checks", async ({ page }) => {
+    // Disable entrance animations so axe samples final colors, not mid-fade opacity.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     for (const path of ["/sign-up", "/sign-in"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -388,6 +390,7 @@ test.describe("security and quality gates", () => {
   test("the dashboard passes automated accessibility checks in dark mode", async ({
     page,
   }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/sign-in");
     await page.getByRole("button", { name: "Use demo credentials" }).click();
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
