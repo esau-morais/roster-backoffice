@@ -49,7 +49,7 @@ function DirectoryPreview() {
             <span className="text-foreground text-[13px] font-semibold tracking-[-0.01em]">
               Directory
             </span>
-            <span className="border-border bg-surface text-ink-muted rounded-full border px-2 py-0.5 font-mono text-[10px] leading-4 font-medium">
+            <span className="border-border bg-surface text-ink-muted rounded-full border px-2 py-0.5 text-[11px] leading-4 font-medium">
               12 people
             </span>
           </div>
@@ -97,7 +97,7 @@ function DirectoryPreview() {
             <span className="border-border bg-background text-ink-muted inline-flex size-6 items-center justify-center rounded-md border">
               <ChevronLeft aria-hidden="true" className="size-3" />
             </span>
-            <span className="bg-surface-strong text-foreground rounded-md px-1.5 py-0.5 font-mono text-[10px] font-medium">
+            <span className="bg-surface-strong text-foreground tnum rounded-md px-1.5 py-0.5 text-[11px] font-medium">
               1 / 2
             </span>
             <span className="border-border bg-background text-ink-soft inline-flex size-6 items-center justify-center rounded-md border">
@@ -162,7 +162,7 @@ export function BrandPanel() {
       </div>
 
       <div className="border-border relative border-t px-12 py-5 xl:px-20">
-        <p className="text-ink-muted mx-auto max-w-[520px] font-mono text-[10.5px] leading-4 font-medium tracking-[0.08em] uppercase">
+        <p className="text-ink-muted mx-auto max-w-[520px] text-[12px] leading-4 font-medium">
           No setup · Works with the public ReqRes demo
         </p>
       </div>
