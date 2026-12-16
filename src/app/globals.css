@@ -6,70 +6,158 @@
   color-scheme: light;
 
   --background: #ffffff;
-  --surface: #fafafb;
-  --surface-strong: #f3f4f6;
-  --foreground: #101112;
-  --ink-soft: #4b5563;
-  --ink-muted: #667085;
-  --ink-faint: #98a2b3;
+  --surface: #f6f8fa;
+  --surface-strong: #edf1f5;
+  --foreground: #111a2d;
+  --ink-soft: #3a4659;
+  --ink-muted: #566377;
+  --ink-faint: #7c8798;
 
-  --border: #e4e7ec;
-  --border-strong: #d0d5dd;
+  --border: #e0e5eb;
+  --border-strong: #c6cfd9;
+  --input: #8794a4;
 
-  --primary: #101112;
-  --primary-hover: #23252a;
+  --primary: #0b7151;
+  --primary-hover: #085a40;
   --primary-foreground: #ffffff;
 
-  --accent: #0f6be9;
-  --accent-hover: #0a5cd1;
-  --accent-soft: #eef4ff;
-  --accent-soft-foreground: #0a5cd1;
+  --accent: #1f5a94;
+  --accent-hover: #174676;
+  --accent-soft: #ebf2fb;
+  --accent-soft-foreground: #194a7b;
 
-  --success: #067647;
-  --success-soft: #ecfdf3;
-  --danger: #b42318;
-  --danger-hover: #912018;
-  --danger-soft: #fef3f2;
-  --warning: #b54708;
-  --warning-soft: #fffaeb;
+  --success: #2a7631;
+  --success-soft: #ebf6ea;
+  --danger: #b3263a;
+  --danger-hover: #931d2f;
+  --danger-soft: #fdeff1;
+  --warning: #985200;
+  --warning-soft: #fff4e2;
 
-  --ring: #0f6be9;
-  --overlay: rgba(16, 17, 18, 0.42);
+  --ring: #1f5a94;
+  --overlay: rgba(10, 16, 28, 0.48);
+
+  --avatar-1: #e2f3eb;
+  --avatar-1-foreground: #0b6145;
+  --avatar-2: #e7eef9;
+  --avatar-2-foreground: #1e5390;
+  --avatar-3: #fcf0dc;
+  --avatar-3-foreground: #874a06;
+  --avatar-4: #f1ecf9;
+  --avatar-4-foreground: #5b3590;
+  --avatar-5: #fbeaee;
+  --avatar-5-foreground: #99273f;
+  --avatar-6: #e3f1f3;
+  --avatar-6-foreground: #155e67;
+
+  --elevation-control: 0 1px 2px rgba(17, 26, 45, 0.06);
+  --elevation-primary:
+    0 1px 2px rgba(17, 26, 45, 0.14), 0 2px 6px -2px rgba(11, 113, 81, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --elevation-card: 0 1px 2px rgba(17, 26, 45, 0.04);
+  --elevation-popover:
+    0 12px 32px -8px rgba(17, 26, 45, 0.2), 0 2px 6px rgba(17, 26, 45, 0.06);
+  --elevation-dialog:
+    0 24px 64px -16px rgba(17, 26, 45, 0.32), 0 4px 12px rgba(17, 26, 45, 0.08);
+
+  --elevation-button-primary:
+    inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 0 6px 2px rgb(255 255 255 / 0.12),
+    0 0 0 1px var(--primary), 0 3px 6px rgb(0 0 0 / 0.2), 0 1px 1.5px rgb(0 0 0 / 0.1);
+  --elevation-button-primary-hover:
+    inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 0 6px 2px rgb(255 255 255 / 0.12),
+    0 0 0 1px var(--primary-hover), 0 4px 10px rgb(0 0 0 / 0.22),
+    0 1px 1.5px rgb(0 0 0 / 0.1);
+  --elevation-button-danger:
+    inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 0 6px 2px rgb(255 255 255 / 0.12),
+    0 0 0 1px var(--danger), 0 3px 6px rgb(0 0 0 / 0.2), 0 1px 1.5px rgb(0 0 0 / 0.1);
+  --elevation-button-danger-hover:
+    inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 0 6px 2px rgb(255 255 255 / 0.12),
+    0 0 0 1px var(--danger-hover), 0 4px 10px rgb(0 0 0 / 0.22),
+    0 1px 1.5px rgb(0 0 0 / 0.1);
+  --elevation-button-secondary:
+    inset 0 1px 0 rgb(255 255 255 / 0.7), 0 0 0 1px var(--border),
+    0 1px 2px rgb(16 26 45 / 0.08), 0 2px 4px -1px rgb(16 26 45 / 0.06);
+  --elevation-button-secondary-hover:
+    inset 0 1px 0 rgb(255 255 255 / 0.7), 0 0 0 1px var(--border-strong),
+    0 4px 10px rgb(16 26 45 / 0.12);
 }
 
 .dark {
   color-scheme: dark;
 
-  --background: #0c0e11;
-  --surface: #12151a;
-  --surface-strong: #181c22;
-  --foreground: #f3f4f6;
-  --ink-soft: #b6bdc8;
-  --ink-muted: #8d96a3;
-  --ink-faint: #6b7482;
+  --background: #0b0b0d;
+  --surface: #111114;
+  --surface-strong: #18181c;
+  --foreground: #ededf0;
+  --ink-soft: #b4b4bc;
+  --ink-muted: #8b8b95;
+  --ink-faint: #6d6d77;
 
-  --border: #232830;
-  --border-strong: #303743;
+  --border: #26262b;
+  --border-strong: #34343b;
+  --input: #6d6d77;
 
-  --primary: #f3f4f6;
-  --primary-hover: #ffffff;
-  --primary-foreground: #101112;
+  --primary: #4cc994;
+  --primary-hover: #72d8ab;
+  --primary-foreground: #04190f;
 
-  --accent: #7fb0ff;
-  --accent-hover: #a5c8ff;
-  --accent-soft: #13233d;
-  --accent-soft-foreground: #a5c8ff;
+  --accent: #86b9ee;
+  --accent-hover: #abcff5;
+  --accent-soft: #162030;
+  --accent-soft-foreground: #b0d2f6;
 
-  --success: #4ade9f;
-  --success-soft: #0d2a1e;
-  --danger: #ff7a70;
-  --danger-hover: #ff9a92;
-  --danger-soft: #2c1513;
-  --warning: #fdb022;
-  --warning-soft: #2a1e0a;
+  --success: #74cf84;
+  --success-soft: #14231a;
+  --danger: #ff8b94;
+  --danger-hover: #ffabb1;
+  --danger-soft: #2a1619;
+  --warning: #f0b44d;
+  --warning-soft: #271f10;
 
-  --ring: #7fb0ff;
-  --overlay: rgba(0, 0, 0, 0.62);
+  --ring: #86b9ee;
+  --overlay: rgba(0, 0, 0, 0.66);
+
+  --avatar-1: #112820;
+  --avatar-1-foreground: #7ad3ae;
+  --avatar-2: #14202f;
+  --avatar-2-foreground: #93c6ee;
+  --avatar-3: #2a2012;
+  --avatar-3-foreground: #f1c27d;
+  --avatar-4: #221d31;
+  --avatar-4-foreground: #c8b3f0;
+  --avatar-5: #2e1a21;
+  --avatar-5-foreground: #f4a6b7;
+  --avatar-6: #11262a;
+  --avatar-6-foreground: #85d0da;
+
+  --elevation-control: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --elevation-primary: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  --elevation-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --elevation-popover:
+    0 16px 40px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --elevation-dialog:
+    0 28px 72px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.06);
+
+  --elevation-button-primary:
+    inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 0 6px 2px rgb(255 255 255 / 0.18),
+    0 0 0 1px var(--primary), 0 3px 8px rgb(0 0 0 / 0.55),
+    0 0 18px -4px color-mix(in oklab, var(--primary) 45%, transparent);
+  --elevation-button-primary-hover:
+    inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 0 6px 2px rgb(255 255 255 / 0.18),
+    0 0 0 1px var(--primary-hover), 0 4px 10px rgb(0 0 0 / 0.6),
+    0 0 18px -4px color-mix(in oklab, var(--primary) 45%, transparent);
+  --elevation-button-danger:
+    inset 0 1px 0 rgb(255 255 255 / 0.45), 0 0 0 1px var(--danger),
+    0 3px 8px rgb(0 0 0 / 0.55);
+  --elevation-button-danger-hover:
+    inset 0 1px 0 rgb(255 255 255 / 0.45), 0 0 0 1px var(--danger-hover),
+    0 4px 10px rgb(0 0 0 / 0.6);
+  --elevation-button-secondary:
+    inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 1px var(--border),
+    0 2px 6px rgb(0 0 0 / 0.45);
+  --elevation-button-secondary-hover:
+    inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 1px var(--border-strong),
+    0 4px 10px rgb(0 0 0 / 0.55);
 }
 
 @theme {
@@ -87,6 +175,7 @@
   --color-ink-faint: var(--ink-faint);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
@@ -104,11 +193,33 @@
   --color-ring: var(--ring);
   --color-overlay: var(--overlay);
 
+  --color-avatar-1: var(--avatar-1);
+  --color-avatar-1-foreground: var(--avatar-1-foreground);
+  --color-avatar-2: var(--avatar-2);
+  --color-avatar-2-foreground: var(--avatar-2-foreground);
+  --color-avatar-3: var(--avatar-3);
+  --color-avatar-3-foreground: var(--avatar-3-foreground);
+  --color-avatar-4: var(--avatar-4);
+  --color-avatar-4-foreground: var(--avatar-4-foreground);
+  --color-avatar-5: var(--avatar-5);
+  --color-avatar-5-foreground: var(--avatar-5-foreground);
+  --color-avatar-6: var(--avatar-6);
+  --color-avatar-6-foreground: var(--avatar-6-foreground);
+
+  --shadow-control: var(--elevation-control);
+  --shadow-primary: var(--elevation-primary);
+  --shadow-card: var(--elevation-card);
+  --shadow-popover: var(--elevation-popover);
+  --shadow-dialog: var(--elevation-dialog);
+  --shadow-button-primary: var(--elevation-button-primary);
+  --shadow-button-primary-hover: var(--elevation-button-primary-hover);
+  --shadow-button-danger: var(--elevation-button-danger);
+  --shadow-button-danger-hover: var(--elevation-button-danger-hover);
+  --shadow-button-secondary: var(--elevation-button-secondary);
+  --shadow-button-secondary-hover: var(--elevation-button-secondary-hover);
+
   --font-sans:
     var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
-  --font-mono:
-    var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --radius-sm: 6px;
   --radius-md: 8px;
@@ -211,12 +322,10 @@
   }
 
   .eyebrow {
-    font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 12px;
     line-height: 16px;
     font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: 0;
     color: var(--ink-muted);
   }
 

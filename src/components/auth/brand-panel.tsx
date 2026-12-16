@@ -7,16 +7,16 @@ const FEATURES = [
 ];
 
 const TINTS = [
-  "bg-[#e8f1ff] text-[#0a4fc4] dark:bg-[#13233d] dark:text-[#a5c8ff]",
-  "bg-[#eaf7ef] text-[#0b6b3a] dark:bg-[#0d2a1e] dark:text-[#6ee7a8]",
-  "bg-[#fff2e0] text-[#9a4a06] dark:bg-[#2e1f0b] dark:text-[#f7c27a]",
-  "bg-[#f3ecff] text-[#5b2ea6] dark:bg-[#231a3a] dark:text-[#c9b0ff]",
+  "bg-avatar-1 text-avatar-1-foreground",
+  "bg-avatar-2 text-avatar-2-foreground",
+  "bg-avatar-3 text-avatar-3-foreground",
+  "bg-avatar-4 text-avatar-4-foreground",
 ];
 
 const ROLE_TONES: Record<string, string> = {
   Admin: "bg-accent-soft text-accent-soft-foreground",
   Member: "bg-surface-strong text-ink-soft",
-  Guest: "bg-[#fff6e5] text-[#9a4a06] dark:bg-[#2e1f0b] dark:text-[#f7c27a]",
+  Guest: "bg-warning-soft text-warning",
 };
 
 const PREVIEW_ROWS = [
@@ -43,7 +43,7 @@ function DirectoryPreview() {
         aria-hidden="true"
         className="border-border bg-background/50 absolute -top-4 -right-4 hidden h-full w-full rounded-2xl border xl:block"
       />
-      <figure className="border-border bg-background relative rounded-2xl border p-2 shadow-[0_24px_60px_-28px_rgba(16,17,18,0.32),0_2px_8px_rgba(16,17,18,0.04)]">
+      <figure className="border-border bg-background shadow-dialog relative rounded-2xl border p-2">
         <div className="flex items-center justify-between gap-3 px-3 pt-2.5 pb-2.5">
           <div className="flex items-center gap-2">
             <span className="text-foreground text-[13px] font-semibold tracking-[-0.01em]">
@@ -107,7 +107,7 @@ function DirectoryPreview() {
         </figcaption>
       </figure>
 
-      <div className="border-border bg-background absolute -bottom-5 -left-4 hidden items-center gap-2 rounded-xl border px-3 py-2 shadow-[0_12px_28px_-12px_rgba(16,17,18,0.28)] sm:flex">
+      <div className="border-border bg-background shadow-popover absolute -bottom-5 -left-4 hidden items-center gap-2 rounded-xl border px-3 py-2 sm:flex">
         <ShieldCheck aria-hidden="true" className="text-accent size-4" />
         <span className="text-foreground text-[12px] font-medium">
           Session kept in an httpOnly cookie

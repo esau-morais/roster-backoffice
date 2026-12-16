@@ -38,7 +38,7 @@ export function ThemeMenu() {
           collisionPadding={12}
           className="z-50 outline-hidden"
         >
-          <Menu.Popup className="animate-scale-in border-border bg-background min-w-48 origin-[var(--transform-origin)] rounded-xl border p-1.5 shadow-[0_12px_32px_-8px_rgba(16,17,18,0.2),0_2px_6px_rgba(16,17,18,0.06)] outline-hidden">
+          <Menu.Popup className="animate-scale-in border-border bg-background shadow-popover min-w-48 origin-[var(--transform-origin)] rounded-xl border p-1.5 outline-hidden">
             <Menu.RadioGroup
               value={theme}
               onValueChange={(value) => {

@@ -163,7 +163,7 @@ export function UserDirectory({ initialUsers, currentUserEmail }: UserDirectoryP
   return (
     <section
       aria-labelledby="directory-heading"
-      className="border-border bg-background overflow-hidden rounded-2xl border shadow-[0_1px_2px_rgba(16,17,18,0.04)]"
+      className="border-border bg-background shadow-card overflow-hidden rounded-2xl border"
     >
       <div className="border-border flex flex-col gap-4 border-b p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div className="min-w-0">
