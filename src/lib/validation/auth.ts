@@ -1,23 +1,8 @@
 import { z } from "zod";
+import { emailField, nameField } from "./fields";
 
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 128;
-export const NAME_MAX_LENGTH = 60;
-
-const emailField = z
-  .string()
-  .trim()
-  .min(1, "Email is required.")
-  .max(254, "Email is too long.")
-  .pipe(z.email({ error: "Enter a valid email address." }));
-
-function nameField(label: string) {
-  return z
-    .string()
-    .trim()
-    .min(1, `${label} is required.`)
-    .max(NAME_MAX_LENGTH, `${label} must be ${NAME_MAX_LENGTH} characters or fewer.`);
-}
 
 const passwordField = z.string().superRefine((value, ctx) => {
   if (value.length === 0) {
