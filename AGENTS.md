@@ -41,7 +41,7 @@ Roster is a public coding-challenge demo: a back-office user console built on Ne
 ## Where things live
 
 - `src/app/(auth)/` holds the sign-up and sign-in pages. `src/app/dashboard/page.tsx` is the protected page. `/` and `/welcome` redirect to `/dashboard` or `/sign-up` based on the session.
-- `src/app/api/auth/{register,login,logout,session}/route.ts` and `src/app/api/users/route.ts` plus `src/app/api/users/[id]/route.ts` are the backend for front end. User routes use `sessionFromRequest` (`src/lib/api/route-session.ts`) and `readUserPayload` (`src/lib/api/user-payload.ts`). The browser only talks to these routes. `src/app/api/health/route.ts` is the liveness probe for Docker, Playwright and CI.
+- `src/app/api/auth/{register,login,logout,session}/route.ts` and `src/app/api/users/route.ts` plus `src/app/api/users/[id]/route.ts` are the backend for front end. Routes share `parseJsonBody`, `sessionFromRequest` and `NO_STORE_HEADERS` from `src/lib/api/http.ts`. The browser only talks to these routes. `src/app/api/health/route.ts` is the liveness probe for Docker, Playwright and CI.
 - `src/lib/auth/session.ts` signs and verifies the session JWT with `jose`. `src/lib/auth/guards.ts` has `getSession`, `requireSession` and `redirectIfAuthenticated` for server components.
 - `src/lib/reqres/` is the ReqRes layer: `config.ts` reads env, `client.ts` does fetch with a timeout, `service.ts` holds business calls and fallback logic, `errors.ts` and `seed.ts` support them.
 - `src/lib/api/http.ts` has the route helpers (`readJsonBody`, `jsonError`, 16 KiB body cap). `src/lib/api/client.ts` is the browser fetch helper that throws `ApiClientError`.

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { NO_STORE_HEADERS } from "@/lib/api/http";
 import { getReqResConfig } from "@/lib/reqres/config";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,6 @@ export function GET() {
         fallback: config.simulateFailures,
       },
     },
-    { headers: { "cache-control": "no-store" } },
+    { headers: NO_STORE_HEADERS },
   );
 }

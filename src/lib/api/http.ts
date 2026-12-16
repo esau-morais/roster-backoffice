@@ -1,6 +1,8 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
+import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth/session";
 import { ReqResError } from "@/lib/reqres/errors";
+import type { SessionIdentity } from "@/lib/reqres/types";
 
 export interface ApiErrorPayload {
   error: {
@@ -11,6 +13,11 @@ export interface ApiErrorPayload {
 }
 
 export const MAX_JSON_BODY_CHARS = 16 * 1024;
+
+export const NO_STORE_HEADERS = { "cache-control": "no-store" } as const;
+
+type Guarded<T> =
+  { ok: true; value: T } | { ok: false; response: NextResponse<ApiErrorPayload> };
 
 export function jsonOk<T>(
   data: T,
@@ -99,6 +106,46 @@ export async function readJsonBody(request: Request): Promise<BodyReadResult> {
       message: "Request body must be valid JSON.",
     };
   }
+}
+
+export async function parseJsonBody<Schema extends z.ZodType>(
+  request: Request,
+  schema: Schema,
+): Promise<Guarded<z.output<Schema>>> {
+  const body = await readJsonBody(request);
+  if (!body.ok) {
+    return { ok: false, response: jsonError(body.status, body.code, body.message) };
+  }
+  const validation = schema.safeParse(body.data);
+  if (!validation.success) {
+    return {
+      ok: false,
+      response: jsonError(
+        422,
+        "validation_error",
+        "Please check the highlighted fields.",
+        fieldErrorsFromZod(validation.error),
+      ),
+    };
+  }
+  return { ok: true, value: validation.data };
+}
+
+export async function sessionFromRequest(
+  request: NextRequest,
+): Promise<Guarded<SessionIdentity>> {
+  const session = await verifySessionToken(
+    request.cookies.get(SESSION_COOKIE_NAME)?.value,
+  );
+  if (session) return { ok: true, value: session };
+  return {
+    ok: false,
+    response: jsonError(
+      401,
+      "unauthenticated",
+      "Your session has ended. Sign in again.",
+    ),
+  };
 }
 
 export function handleRouteError(
