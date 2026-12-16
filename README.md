@@ -14,7 +14,7 @@ The user directory (paged list with create, edit and remove) is the next milesto
 
 ## Quick start
 
-You need [Bun](https://bun.sh) 1.3.14. Next.js also needs Node.js 20.9 or newer at runtime.
+You need [Bun](https://bun.sh) 1.4.5. Next.js also needs Node.js 20.9 or newer at runtime.
 
 ```bash
 bun install
@@ -90,7 +90,7 @@ docker build -t roster-backoffice .
 docker run -p 3000:3000 -e SESSION_SECRET="$(openssl rand -base64 32)" roster-backoffice
 ```
 
-The image builds with Bun, runs on `node:24-alpine` as a non-root user and checks `/api/health` for its health status.
+The image builds with Bun, runs on `node:26-alpine` as a non-root user and checks `/api/health` for its health status.
 
 ## CI
 

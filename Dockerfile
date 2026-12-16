@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 
 # ---- Base ---------------------------------------------------------------
-FROM oven/bun:1.3.14-alpine AS base
+FROM oven/bun:1.4.5-alpine AS base
 WORKDIR /app
 
 # ---- Dependencies -------------------------------------------------------
@@ -17,7 +17,7 @@ COPY . .
 RUN bun run build
 
 # ---- Runtime ------------------------------------------------------------
-FROM node:24-alpine AS runner
+FROM node:26-alpine AS runner
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
