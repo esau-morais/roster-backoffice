@@ -254,10 +254,9 @@ test.describe("dashboard shell", () => {
 
     const headerBox = await header.boundingBox();
     const mainBox = await main.boundingBox();
-    expect(headerBox).not.toBeNull();
-    expect(mainBox).not.toBeNull();
-    expect(
-      Math.abs(mainBox!.y - (headerBox!.y + headerBox!.height)),
-    ).toBeLessThanOrEqual(1);
+    if (!headerBox || !mainBox) throw new Error("header or main has no bounding box");
+    expect(Math.abs(mainBox.y - (headerBox.y + headerBox.height))).toBeLessThanOrEqual(
+      1,
+    );
   });
 });

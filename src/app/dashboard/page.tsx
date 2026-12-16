@@ -30,7 +30,7 @@ export default async function DashboardPage() {
       <DashboardHeader user={toPublicUser(session)} />
       <main
         id="main-content"
-        className="border-border bg-background mx-1.5 min-h-0 flex-1 [scrollbar-gutter:stable] overflow-y-auto rounded-t-[20px] border border-b-0 sm:mx-3"
+        className="border-border bg-background mx-1.5 min-h-0 flex-1 [scrollbar-gutter:stable] overflow-y-auto rounded-t-[24px] border border-b-0 sm:mx-3"
       >
         <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
           <div className="animate-fade-up mb-8 max-w-2xl">
