@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, RotateCcw, Search, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useDeferredValue, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { FormErrorBanner } from "@/components/auth/form-error-banner";
 import { Button } from "@/components/ui/button";
@@ -53,7 +53,6 @@ export function UserDirectory({ initialUsers, currentUserEmail }: UserDirectoryP
   const searchParams = useSearchParams();
   const requestedPage = parsePageParam(searchParams.get("page"));
   const [search, setSearch] = useState(() => searchParams.get("q") ?? "");
-  const deferredSearch = useDeferredValue(search);
   const [removedCount, setRemovedCount] = useState(0);
 
   const [formOpen, setFormOpen] = useState(false);
@@ -85,7 +84,7 @@ export function UserDirectory({ initialUsers, currentUserEmail }: UserDirectoryP
   });
 
   const users = usersQuery.data ?? [];
-  const query = deferredSearch.trim();
+  const query = search.trim();
   const matches = searchUsers(users, query);
   const slice = paginate(matches, requestedPage);
   const changedCount = users.filter((user) => user.change).length + removedCount;
