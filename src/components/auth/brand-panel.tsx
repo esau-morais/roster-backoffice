@@ -141,7 +141,7 @@ export function BrandPanel() {
             theme that follows you. Built on Next.js and the ReqRes API.
           </p>
 
-          <div className="mt-9 [@media(max-height:860px)]:mt-6">
+          <div className="mt-9 [@media(max-height:640px)]:hidden [@media(max-height:860px)]:mt-6">
             <DirectoryPreview />
           </div>
 

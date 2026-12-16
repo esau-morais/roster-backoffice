@@ -41,6 +41,24 @@ describe("theme helpers", () => {
     expect(document.documentElement.dataset.themePreference).toBe("light");
   });
 
+  it("suspends transitions while a later theme change is applied", () => {
+    vi.useFakeTimers();
+    try {
+      applyTheme("dark", "dark", document, { suppressTransitions: true });
+      applyTheme("light", "light", document, { suppressTransitions: true });
+
+      const styles = document.head.querySelectorAll("style");
+      expect(styles).toHaveLength(2);
+      expect(styles[0]?.textContent).toContain("transition:none!important");
+      expect(document.documentElement.dataset.theme).toBe("light");
+
+      vi.advanceTimersByTime(1);
+      expect(document.head.querySelector("style")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("applies the resolved theme to the document", () => {
     applyResolvedTheme("dark");
     expect(document.documentElement.classList.contains("dark")).toBe(true);

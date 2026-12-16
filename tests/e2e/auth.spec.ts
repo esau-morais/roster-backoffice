@@ -449,16 +449,23 @@ test.describe("desktop viewport fit", () => {
           expect(metrics.scrollHeight).toBeLessThanOrEqual(metrics.innerHeight);
 
           const box = await submit.boundingBox();
-          expect(box).not.toBeNull();
-          expect(box!.y).toBeGreaterThanOrEqual(0);
-          expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height);
+          if (!box) throw new Error("submit button has no bounding box");
+          expect(box.y).toBeGreaterThanOrEqual(0);
+          expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
 
-          const panel = page.locator("aside");
-          const overflow = await panel.evaluate((element) => ({
-            scrollHeight: element.scrollHeight,
-            clientHeight: element.clientHeight,
-          }));
-          expect(overflow.scrollHeight).toBeLessThanOrEqual(overflow.clientHeight);
+          const outside = await page.evaluate(() => {
+            const panel = document.querySelector("aside");
+            if (!panel) return ["aside"];
+            const frame = panel.getBoundingClientRect();
+            return [...panel.querySelectorAll("h2, figure, p, li, figure ~ div")]
+              .filter((node) => node.getClientRects().length > 0)
+              .filter((node) => {
+                const box = node.getBoundingClientRect();
+                return box.top < frame.top - 0.5 || box.bottom > frame.bottom + 0.5;
+              })
+              .map((node) => node.tagName.toLowerCase());
+          });
+          expect(outside).toEqual([]);
         });
       }
     }

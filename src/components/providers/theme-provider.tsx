@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
@@ -110,8 +111,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   );
   const resolvedTheme = resolveTheme(theme, systemPrefersDark);
 
+  const hasPainted = useRef(false);
   useEffect(() => {
-    applyTheme(theme, resolvedTheme);
+    applyTheme(theme, resolvedTheme, document, {
+      suppressTransitions: hasPainted.current,
+    });
+    hasPainted.current = true;
   }, [theme, resolvedTheme]);
 
   const setTheme = useCallback((next: Theme) => {
