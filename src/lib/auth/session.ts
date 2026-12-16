@@ -2,8 +2,6 @@ import { SignJWT, jwtVerify } from "jose";
 import type { SessionIdentity } from "@/lib/reqres/types";
 import type { PublicUser } from "./types";
 
-export type { PublicUser };
-
 export const SESSION_COOKIE_NAME = "roster_session";
 export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
 
