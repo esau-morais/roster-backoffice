@@ -76,7 +76,7 @@ export function UserFormDialog({
             </div>
             <Dialog.Close
               aria-label="Close"
-              className="text-ink-muted hover:bg-surface-strong hover:text-foreground focus-visible:ring-ring -mt-1 -mr-2 inline-flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 focus-visible:ring-2 focus-visible:outline-none"
+              render={<Button variant="ghost" size="icon-sm" className="-mt-1 -mr-2" />}
             >
               <X aria-hidden="true" className="size-4" />
             </Dialog.Close>

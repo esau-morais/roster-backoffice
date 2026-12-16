@@ -194,7 +194,7 @@ export function UserDirectory({ initialUsers, currentUserEmail }: UserDirectoryP
       </div>
 
       {changedCount > 0 ? (
-        <div className="border-border bg-accent-soft/60 text-accent-soft-foreground flex flex-col gap-2 border-b px-4 py-3 text-[13px] leading-5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div className="border-border bg-accent-soft text-accent-soft-foreground flex flex-col gap-2 border-b px-4 py-3 text-[13px] leading-5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <p>
             <span className="font-semibold">
               {changedCount} local {pluralize(changedCount, "change")}.

@@ -49,7 +49,7 @@ export function UserTable({
           >
             Email
           </th>
-          <th scope="col" className="w-24 px-4 py-2.5 sm:w-28 sm:px-5">
+          <th scope="col" className="w-28 px-4 py-2.5 sm:px-5">
             <span className="sr-only">Actions</span>
           </th>
         </tr>

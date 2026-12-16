@@ -2,7 +2,6 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { pageWindow } from "@/lib/users/directory";
 
 interface DirectoryPaginationProps {
@@ -41,20 +40,16 @@ export function DirectoryPagination({
             </li>
           ) : (
             <li key={item}>
-              <button
-                type="button"
+              <Button
+                variant={item === page ? "primary" : "ghost"}
+                size="icon-sm"
                 aria-label={`Page ${item}`}
                 aria-current={item === page ? "page" : undefined}
                 onClick={() => onPageChange(item)}
-                className={cn(
-                  "tnum focus-visible:ring-ring inline-flex size-8 items-center justify-center rounded-lg text-[13px] font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:outline-none",
-                  item === page
-                    ? "bg-primary text-primary-foreground"
-                    : "text-ink-soft hover:bg-surface-strong hover:text-foreground",
-                )}
+                className="tnum text-[13px]"
               >
                 {item}
-              </button>
+              </Button>
             </li>
           ),
         )}
