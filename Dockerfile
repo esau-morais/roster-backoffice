@@ -17,7 +17,7 @@ COPY . .
 RUN bun run build
 
 # ---- Runtime ------------------------------------------------------------
-FROM node:24-alpine AS runner
+FROM node:25-alpine AS runner
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
