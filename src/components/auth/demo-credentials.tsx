@@ -3,11 +3,7 @@
 import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export interface DemoCredentialsProps {
-  onClick: () => void;
-}
-
-export function DemoCredentials({ onClick }: DemoCredentialsProps) {
+export function DemoCredentials({ onClick }: { onClick: () => void }) {
   return (
     <div className="border-border bg-surface flex flex-col gap-3 rounded-xl border px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">

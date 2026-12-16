@@ -1,9 +1,7 @@
 import type { ComponentPropsWithRef } from "react";
 import { cn } from "@/lib/utils";
 
-export type LabelProps = ComponentPropsWithRef<"label">;
-
-export function Label({ className, ...props }: LabelProps) {
+export function Label({ className, ...props }: ComponentPropsWithRef<"label">) {
   return (
     <label
       className={cn(

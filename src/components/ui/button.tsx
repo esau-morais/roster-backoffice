@@ -4,7 +4,7 @@ import type { ComponentPropsWithRef } from "react";
 import { cn } from "@/lib/utils";
 import { Spinner } from "./spinner";
 
-export const buttonVariants = cva(
+const buttonVariants = cva(
   "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-[background-color,border-color,color,box-shadow,translate,opacity] duration-200 ease-snap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-55 active:translate-y-px [&_svg]:shrink-0",
   {
     variants: {
@@ -13,8 +13,6 @@ export const buttonVariants = cva(
           "bg-primary text-primary-foreground shadow-[0_1px_2px_rgba(16,17,18,0.12),inset_0_1px_0_rgba(255,255,255,0.14)] hover:bg-primary-hover dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]",
         secondary:
           "border border-border bg-background text-foreground shadow-[0_1px_2px_rgba(16,17,18,0.04)] hover:border-border-strong hover:bg-surface",
-        outline:
-          "border border-border bg-transparent text-foreground hover:border-border-strong hover:bg-surface",
         ghost: "text-ink-soft hover:bg-surface-strong hover:text-foreground",
         danger: "bg-danger text-background hover:bg-danger-hover",
       },
@@ -33,7 +31,7 @@ export const buttonVariants = cva(
   },
 );
 
-export interface ButtonProps
+interface ButtonProps
   extends ComponentPropsWithRef<"button">, VariantProps<typeof buttonVariants> {
   render?: useRender.RenderProp;
   loading?: boolean;
